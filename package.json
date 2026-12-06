@@ -1,0 +1,45 @@
+{
+  "name": "tempus-horthy",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:content": "vitest run tests/unit/content.test.ts",
+    "build:html": "tsc -b && vite build --mode single",
+    "galeria": "vite build && playwright test -c playwright.gallery.config.ts",
+    "build:diak": "tsc -b && vite build --mode diak"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/lexend": "^5.3.1",
+    "@fontsource/opendyslexic": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "d3-geo": "^3.1.2",
+    "jsdom": "^31.0.1",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+dist-single/
+docs/screenshots/
+docs/test-results/
+docs/galeria/
+docs/minta/
+dist-diak

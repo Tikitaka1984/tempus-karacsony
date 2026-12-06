@@ -1,0 +1,17 @@
+{
+  "name": "TEMPUS – Trianontól a jobbratolódásig (1920–1939)",
+  "short_name": "TEMPUS",
+  "description": "Történelmi nyomozó kalandjáték 11. évfolyamosoknak: a Horthy-korszak 1920–1939.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120e0a",
+  "theme_color": "#17302f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

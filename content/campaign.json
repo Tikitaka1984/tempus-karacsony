@@ -1,0 +1,34 @@
+{
+  "id": "tempus-horthy",
+  "version": "0.1.0",
+  "title": "TEMPUS",
+  "subtitle": "Trianontól a jobbratolódásig – a Horthy-korszak (1920–1939)",
+  "briefing": {
+    "speaker": "Livia, időarchívumi koordinátor",
+    "portrait": "assets/portraits/livia.svg",
+    "lines": [
+      "Üdv újra a Chronos Archívumban, nyomozó! Ezúttal a két világháború közötti Magyarország rekordjaiba nyúlt bele valaki.",
+      "Az egyik csomag a trianoni békétől Bethlen István konszolidációjáig tart, a másik a gazdasági világválságtól az 1938–39-es évekig. Mindkettőben van egy hamis bejegyzés.",
+      "Két időkapu áll nyitva, bármelyikkel kezdheted. A második fejezet az elsőre épít, ezért azt javaslom, kezdd 1920-szal.",
+      "Hallgasd meg a tanúkat, vizsgáld meg az iratokat, és minden döntésedet bizonyítékkal támaszd alá. Ha nehezen olvasod a szöveget, kapcsold be az olvasássegítőt."
+    ]
+  },
+  "sources": [
+    {
+      "id": "s-oh11",
+      "title": "Történelem 11. tankönyv. Oktatási Hivatal, 2022 (OH-TOR11TA, TKV/2276-7/2022), VI. fejezet: A Horthy-korszak; 15. és 25. lecke",
+      "rights": "Tankönyvi tartalom saját szavakkal összefoglalva; rövid forrásrészletek oktatási célra."
+    },
+    {
+      "id": "s-ert",
+      "title": "Bagyinszky Marianna: Történelem közép- és emelt szintű érettségi tételek, tételvázlatok – „Magyarország a két világháború között” témakör",
+      "rights": "A fogalmi, személy-, topográfiai és kronológiai minimumkövetelmények és a tételvázlatok adatai alapján."
+    },
+    {
+      "id": "s-jatek",
+      "title": "Játékbeli rekonstrukció",
+      "rights": "A játék saját, fiktív szövege; nem valódi korabeli forrás.",
+      "note": "A tanúk és a fiktív jelölésű iratok kitaláltak, de a tankönyvi tényekhez igazodnak."
+    }
+  ]
+}
