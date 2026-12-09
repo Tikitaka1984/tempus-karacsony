@@ -1,34 +1,35 @@
 {
-  "id": "tempus-horthy",
+  "id": "tempus-kozepdunantul",
   "version": "0.1.0",
   "title": "TEMPUS",
-  "subtitle": "Trianontól a jobbratolódásig – a Horthy-korszak (1920–1939)",
+  "subtitle": "Közép-Dunántúl – a hamis kalauz (turisztikai nyomozás)",
   "briefing": {
-    "speaker": "Livia, időarchívumi koordinátor",
-    "portrait": "assets/portraits/livia.svg",
+    "speaker": "Anna, a Tourinform-iroda vezetője",
+    "portrait": "assets/portraits/anna.svg",
     "lines": [
-      "Üdv újra a Chronos Archívumban, nyomozó! Ezúttal a két világháború közötti Magyarország rekordjaiba nyúlt bele valaki.",
-      "Az egyik csomag a trianoni békétől Bethlen István konszolidációjáig tart, a másik a gazdasági világválságtól az 1938–39-es évekig. Mindkettőben van egy hamis bejegyzés.",
-      "Két időkapu áll nyitva, bármelyikkel kezdheted. A második fejezet az elsőre épít, ezért azt javaslom, kezdd 1920-szal.",
-      "Hallgasd meg a tanúkat, vizsgáld meg az iratokat, és minden döntésedet bizonyítékkal támaszd alá. Ha nehezen olvasod a szöveget, kapcsold be az olvasássegítőt."
+      "Szia, gyakornok! Jó, hogy itt vagy: holnap nyomdába megy az új Közép-Dunántúl kalauz, de valaki hibás adatokat csempészett bele.",
+      "A térképről lemaradtak a nevek, a fotók feliratai összekeveredtek, és a szövegben is van egy hamis bejegyzés. Neked kell rendbe tenned.",
+      "Minden, amire szükséged lehet, itt van az irodában: a falitérkép, a rendezvénynaptár, a könyvespolc, a prospektusok és a vitrin. Beszélj Rékával, Bencével és Clarával is!",
+      "Minden döntésedet bizonyítékkal támaszd alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhetsz."
     ]
   },
   "sources": [
     {
-      "id": "s-oh11",
-      "title": "Történelem 11. tankönyv. Oktatási Hivatal, 2022 (OH-TOR11TA, TKV/2276-7/2022), VI. fejezet: A Horthy-korszak; 15. és 25. lecke",
-      "rights": "Tankönyvi tartalom saját szavakkal összefoglalva; rövid forrásrészletek oktatási célra."
+      "id": "s-tk",
+      "title": "„7. Közép-Dunántúl régió” – tankönyvi fejezet (a 13. évfolyamos turisztikai tananyag része), 7.1–7.4. táblázat és keretes részek",
+      "rights": "A fejezet tartalma saját szavakkal összefoglalva, oktatási célra.",
+      "note": "Fotók (Wikimedia Commons, átméretezve és körbevágva): Bory-vár – Oliv0, Élisabeth Clary, CC BY-SA 3.0; Gorsium – Sunion, CC BY-SA 3.0; Sümegi vár – Erdész Károly, CC BY-SA 3.0; Zirci apátság – Random photos 2000, CC0; Tatai vár – EtelkaCsilla, CC BY-SA 3.0; Turul-emlékmű – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; Veszprém, Szent Mihály-székesegyház – SNRTZ, CC BY-SA 4.0; Nemzeti Emlékhely, Székesfehérvár – Globetrotter19, CC BY-SA 3.0; Pápa, Esterházy-kastély – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; Monostori Erőd – Szalay3, CC BY-SA 4.0."
     },
     {
-      "id": "s-ert",
-      "title": "Bagyinszky Marianna: Történelem közép- és emelt szintű érettségi tételek, tételvázlatok – „Magyarország a két világháború között” témakör",
-      "rights": "A fogalmi, személy-, topográfiai és kronológiai minimumkövetelmények és a tételvázlatok adatai alapján."
+      "id": "s-osm",
+      "title": "Vaktérkép: Natural Earth 1:10 m (közkincs) megyehatár-, tó- és folyóadatai alapján, saját szerkesztés",
+      "rights": "Natural Earth – közkincs (public domain)."
     },
     {
       "id": "s-jatek",
       "title": "Játékbeli rekonstrukció",
-      "rights": "A játék saját, fiktív szövege; nem valódi korabeli forrás.",
-      "note": "A tanúk és a fiktív jelölésű iratok kitaláltak, de a tankönyvi tényekhez igazodnak."
+      "rights": "A játék saját, fiktív szövege; nem valódi dokumentum.",
+      "note": "A szereplők és a fiktív jelölésű iratok (szórólap, jegyzet, fotólista) kitaláltak, de a fejezet tényeihez igazodnak."
     }
   ]
 }

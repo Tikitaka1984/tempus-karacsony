@@ -1,13 +1,12 @@
 import meta from '../../content/campaign.json';
-import talpra from '../../content/talpra/talpra.json';
-import jobbra from '../../content/jobbra/jobbra.json';
+import regio from '../../content/regio/regio.json';
 import { assemble, campaign as open, validateCampaign } from '../../src/engine/content';
 import { checkDecision, checkEvidence, checkFinalEvidence, evidenceCountOf, isFalseStatement } from '../../src/engine/rules';
 import { reveal, sealPack } from '../../src/engine/secure';
 import type { Puzzle } from '../../src/engine/types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const sealed = assemble(meta as any, [sealPack(talpra), sealPack(jobbra)] as any);
+const sealed = assemble(meta as any, [sealPack(regio)] as any);
 const S = (id: string) => sealed.puzzles.find(p => p.id === id)!;
 
 /** Egy szabályos bizonyítéksor a nyílt tartalomból: a kötelezők, kiegészítve elfogadottakkal. */
@@ -52,6 +51,8 @@ describe('diákváltozat (lepecsételt tartalom)', () => {
       expect(checkFinalEvidence(sf, [...f.evidenceMustInclude, ...f.evidenceAlsoRelevant].slice(0, f.evidenceCount))).toBe(true);
       expect(checkFinalEvidence(sf, f.evidenceAlsoRelevant.slice(0, f.evidenceCount))).toBe(false);
       expect(reveal(sf.explanation)).toBe(f.explanation);
+      expect(JSON.stringify(sf)).not.toContain(f.correctedRecord);
+      expect(reveal(sf.correctedRecord)).toBe(f.correctedRecord);
     });
   });
 });

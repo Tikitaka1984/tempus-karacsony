@@ -8,7 +8,7 @@ const PREFIX = 'h:';
 const XPREFIX = 'x:';
 
 /** 53 bites, gyors, determinisztikus ujjlenyomat (cyrb53). */
-function cyrb53(str: string, seed = 1920): number {
+function cyrb53(str: string, seed = 2026): number {
   let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
   for (let i = 0; i < str.length; i++) {
     const ch = str.charCodeAt(i);
@@ -43,7 +43,7 @@ export const evSalt = (id: string) => `${id}#ev`;
 export const finalSalt = (id: string) => `${id}#final`;
 
 // ---- magyarázatok kódolása (UTF-8 → XOR → base64) ----
-const KEY = 'TEMPUS-1920-1939';
+const KEY = 'TEMPUS-KozepDunantul';
 const toB64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach(b => (s += String.fromCharCode(b))); return btoa(s); };
 const fromB64 = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const xor = (bytes: Uint8Array) => bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length));
@@ -65,5 +65,6 @@ export function sealPack(pack: AnyObj): AnyObj {
   f.evidenceMustInclude = f.evidenceMustInclude.map((id: string) => seal(evSalt(f.id), id));
   f.evidenceAlsoRelevant = f.evidenceAlsoRelevant.map((id: string) => seal(evSalt(f.id), id));
   f.explanation = hide(f.explanation);
+  if (f.correctedRecord) f.correctedRecord = hide(f.correctedRecord);
   return out;
 }

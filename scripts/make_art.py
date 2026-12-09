@@ -1,4 +1,4 @@
-"""TEMPUS – Trianontól a jobbratolódásig: illusztrációk korabeli színezett nyomat modorában (1920–1930-as évek).
+"""TEMPUS – Közép-Dunántúl: illusztrációk színezett nyomat modorában (a TEMPUS-sorozat stílusa).
 Tusvonal, satírozás, vízfestékes színezés papíron. Futtatás: python3 scripts/make_art.py
 A hotspotok helye a content/ fájlokban van (x, y %); az alakok ehhez igazodnak (talppont y≈760)."""
 import math, os, random, re
@@ -28,7 +28,7 @@ def head(o):
     """Fej (középpont 0,-90), arcszőrzet, haj, kalap."""
     g = []
     hair = o.get('hair', '#4a3423')
-    female = o.get('female')
+    female = o.get('female') or o.get('female_head')
     g.append(f'<path d="M-2.4 -84.5 L-2.6 -80.5 L2.6 -80.5 L2.4 -84.5Z" fill="{SKIN}" stroke="{INK}" stroke-width="0.35"/>')
     if female:
         g.append(f'<ellipse cx="0" cy="-91.5" rx="6.4" ry="7" fill="{hair}"/>')
@@ -205,8 +205,14 @@ def figure(x, base, h, o, facing=1):
         g.append(f'<path d="M-9 -46 C-12 -34 -12 -20 -9 -8" stroke="#8a8f92" stroke-width="1.3" fill="none"/><path d="M-9.6 -47.6 L-7.4 -45" stroke="#c8a24a" stroke-width="1.2"/>')
     elif prop == 'basket':
         g.append(f'<path d="M-19 -42 L-8 -42 L-9.4 -34 L-17.6 -34Z" fill="#a8803a" stroke="{INK}" stroke-width="0.35"/><path d="M-18 -42 Q-13.5 -51 -9 -42" stroke="#7a5a2a" stroke-width="0.6" fill="none"/>')
+    elif prop == 'camera':
+        g.append(f'<rect x="0" y="-68" width="11" height="7.4" rx="1.2" fill="#2a2a2e" stroke="{INK}" stroke-width="0.35"/><circle cx="5.5" cy="-64.3" r="2.6" fill="#5a6a74" stroke="{INK}" stroke-width="0.35"/><circle cx="5.5" cy="-64.3" r="1.2" fill="#9ab0bc"/><path d="M-6 -80 L2 -67 M8 -80 L8 -68" stroke="#2a2a2e" stroke-width="0.6" fill="none"/>')
+    elif prop == 'map':
+        g.append(f'<g transform="translate(5 -63) rotate(-8)"><rect x="-6" y="-6" width="12" height="10" fill="#f3ead2" stroke="{INK}" stroke-width="0.35"/><path d="M-6 -2 Q-2 -4 0 0 T6 -1 M-2 -6 L-1 4 M2 -6 L3 4" stroke="#3a6a8a" stroke-width="0.35" fill="none"/></g>')
     elif prop == 'hammer':
         g.append(f'<line x1="-13.7" y1="-46" x2="-13.7" y2="-34" stroke="#6b4a2a" stroke-width="1"/><rect x="-16" y="-35" width="4.6" height="2.4" fill="#5a5f62" stroke="{INK}" stroke-width="0.3"/>')
+    if o.get('lanyard'):       # névkártya nyakpánton
+        g.append(f'<path d="M-4 -81 L-1 -66 L1 -66 L4 -81" stroke="{o["lanyard"]}" stroke-width="0.7" fill="none"/><rect x="-2.6" y="-66.4" width="5.2" height="6.4" fill="{WHITE}" stroke="{INK}" stroke-width="0.3"/><rect x="-2.6" y="-66.4" width="5.2" height="1.6" fill="{o["lanyard"]}"/>')
     if o.get('cockade'):       # nemzeti kokárda a mellen
         g.append(f'<circle cx="-6" cy="-73" r="2" fill="{GREEN}" stroke="{INK}" stroke-width="0.2"/><circle cx="-6" cy="-73" r="1.35" fill="{WHITE}"/><circle cx="-6" cy="-73" r="0.7" fill="{RED}"/>')
     g.append(f'<g>{head(o)}</g>')
@@ -294,6 +300,10 @@ P = {
     'polgar':     dict(kind='dress20', coat='#3a5a7a', collar='#efe8d6', female=True, hair='#6b4a2a', hat='cloche', hatcol='#5a3a4a', gesture='hold', prop='basket'),
     'honved':     dict(kind='uniform', coat='#6b6a45', trousers='#5f5d3e', boots=True, hat='peaked', hair='#5a3a22', gesture='point'),
     'ugyved':     dict(kind='frock', coat='#1e1e24', vest='#3a3a44', trousers='#2a2a30', glasses=True, mustache=True, hair='#8a8a86', gesture='hold', prop='book'),
+    'anna':       dict(kind='frock', coat='#2f4f5f', vest='#e8e0cc', trousers='#2a3640', female_head=True, hair='#6b3a22', gesture='hold', prop='paper', tie='#2f4f5f', lanyard='#2f7a6a'),
+    'reka':       dict(kind='dress20', coat='#7a4a3a', collar='#efe8d6', female=True, hair='#2a2420', gesture='down', prop='camera'),
+    'bence':      dict(kind='frock', coat='#4a5a3a', vest='#d8d0bc', trousers='#3a4a5e', hair='#3a2a1e', beard=True, gesture='point', tie='#8a3a2a', lanyard='#2f7a6a'),
+    'clara':      dict(kind='dress20', coat='#3a6a8a', collar='#f3ead2', female=True, hair='#c8a46a', glasses=True, gesture='hold', prop='map', belt='#c8a24a'),
     'livia':      dict(kind='dress', coat='#2e6b6b', shawl='#d9c49a', female=True, hair='#5a3a22', gesture='down'),
 }
 
@@ -472,6 +482,77 @@ def kassa():
     b.append(three(['polgar', 'honved', 'ugyved']))
     scene('kassa.svg', 'Kassa főtere a Szent Erzsébet-dómmal 1938 novemberében – korabeli nyomat modorában', 'KASSA · FŐ UTCA · 1938. NOVEMBER', ''.join(b))
 
+def iroda():
+    b = [f'<rect x="26" y="26" width="1548" height="614" fill="#e8dcc0"/>']
+    b.append(f'<rect x="26" y="26" width="1548" height="614" fill="url(#hatchH)" opacity="0.25"/>')
+    # nagy ablak a Városház térre, benne az Országalma és a városháza sziluettje
+    b.append(f'<rect x="1100" y="300" width="0" height="0"/>')
+    # falitérkép középen (50%, 22% → 800, 198)
+    b.append(f'<rect x="600" y="70" width="400" height="260" fill="#8a6a3a" stroke="{INK}" stroke-width="3"/><rect x="614" y="84" width="372" height="232" fill="#f1e7cc" stroke="{INK}" stroke-width="1.4"/>'
+             f'<path d="M640 270 C660 200 700 150 760 140 C820 120 880 110 940 150 C965 175 960 230 930 270 C880 300 700 300 640 270Z" fill="#e3d7a8" stroke="{RED}" stroke-width="2.4"/>'
+             f'<path d="M700 280 L760 150 M820 120 L860 280" stroke="#8a6a3a" stroke-width="1.2" stroke-dasharray="5 4"/>'
+             f'<path d="M640 110 C720 100 820 96 990 96" stroke="#3a6a8a" stroke-width="4" fill="none"/><ellipse cx="880" cy="235" rx="18" ry="6" fill="#7aa0b4"/>'
+             + ''.join(f'<path d="M{x-9} {y+6} L{x} {y-8} L{x+9} {y+6}" stroke="{INK2}" stroke-width="1.6" fill="none"/>' for x, y in ((720, 190), (740, 205), (790, 170), (845, 160), (900, 150)))
+             + ''.join(f'<circle cx="{x}" cy="{y}" r="5" fill="{RED}" stroke="{INK}" stroke-width="1"/>' for x, y in ((760, 230), (690, 230), (850, 140), (915, 175))))
+    # rendezvénynaptár a faliújságon (22%, 20% → 352, 180)
+    b.append(f'<rect x="250" y="80" width="210" height="200" fill="#b89a6a" stroke="{INK}" stroke-width="2.4"/>'
+             + doc_sheet(262, 92, 86, 84, -3, 4, 'MÁJUS', '#f6efdc') + doc_sheet(360, 96, 86, 80, 4, 4, 'JÚNIUS', '#efe3c4')
+             + doc_sheet(266, 186, 88, 82, 2, 4, 'AUG.', '#efe3c4') + doc_sheet(364, 188, 84, 80, -4, 4, 'OKT.', '#f6efdc')
+             + ''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="{RED}"/>' for x, y in ((305, 94), (404, 98), (310, 188), (406, 190))))
+    # könyvespolc (78%, 20% → 1248, 180)
+    b.append(f'<rect x="1140" y="70" width="230" height="250" fill="#6b4a2a" stroke="{INK}" stroke-width="2.4"/>')
+    for r in range(3):
+        y = 90 + r * 78
+        b.append(f'<rect x="1150" y="{y+64}" width="210" height="8" fill="#4a2e1a"/>')
+        x = 1156
+        for k in range(11):
+            w = 14 + (k * 7 + r * 5) % 9
+            col = ['#7a2a1e', '#2f4f5f', '#5a6a3a', '#8a6a3a', '#3a3a5a'][(k + r) % 5]
+            b.append(f'<rect x="{x}" y="{y+8+(k%3)*3}" width="{w}" height="{56-(k%3)*3}" fill="{col}" stroke="{INK}" stroke-width="1"/>')
+            x += w + 2
+    # prospektusállvány balra (9%, 50% → 144, 450)
+    b.append(f'<rect x="78" y="260" width="136" height="380" fill="#8a6a3a" stroke="{INK}" stroke-width="2.4"/>')
+    for r in range(5):
+        y = 280 + r * 70
+        b.append(f'<rect x="86" y="{y+48}" width="120" height="8" fill="#5a3a1e"/>')
+        for k in range(3):
+            b.append(doc_sheet(90 + k * 40, y, 34, 50, (k - 1) * 3, 3, None, ['#f6efdc', '#d9e6e2', '#f0dccc'][(k + r) % 3]))
+    # vitrin a régió termékeivel jobbra (92%, 48% → 1472, 432)
+    b.append(f'<rect x="1400" y="250" width="150" height="390" fill="#cfdcd8" stroke="{INK}" stroke-width="2.4" opacity="0.95"/>'
+             f'<path d="M1420 260 L1460 630" stroke="#ffffff" stroke-width="8" opacity="0.4"/>')
+    for r in range(3):
+        y = 360 + r * 100
+        b.append(f'<rect x="1406" y="{y}" width="138" height="6" fill="#8a6a3a"/>')
+    b.append(''.join(f'<path d="M{x} 356 L{x} 316 Q{x} 300 {x+5} 296 L{x+5} 280 L{x+11} 280 L{x+11} 296 Q{x+16} 300 {x+16} 316 L{x+16} 356Z" fill="{c}" stroke="{INK}" stroke-width="1.2"/>' for x, c in ((1418, '#c8b45a'), (1446, '#9ab06a'), (1474, '#e0c87a'), (1502, '#c8b45a')))
+             + f'<ellipse cx="1450" cy="452" rx="26" ry="8" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/><path d="M1426 452 Q1430 430 1450 428 Q1470 430 1474 452" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/><path d="M1436 444 q6 -8 12 0 q6 -8 12 0" stroke="#2f7a6a" stroke-width="1.6" fill="none"/>'
+             + f'<rect x="1488" y="420" width="44" height="34" fill="#2a4a8a" stroke="{INK}" stroke-width="1.2"/>' + ''.join(f'<circle cx="{1494+(k%4)*10}" cy="{426+(k//4)*10}" r="2.4" fill="#e8eef6"/>' for k in range(12))
+             + f'<rect x="1420" y="520" width="110" height="34" fill="#efe3c4" stroke="{INK}" stroke-width="1.2"/><text x="1475" y="543" font-family="Georgia, serif" font-size="15" fill="{INK}" text-anchor="middle">BOR · PORCELÁN</text>')
+    # pult
+    b.append(ground(640, '#b89a72'))
+    b.append(f'<rect x="250" y="500" width="1100" height="40" fill="#7a5a3a" stroke="{INK}" stroke-width="2.4"/><rect x="270" y="540" width="1060" height="100" fill="#8a6a42" stroke="{INK}" stroke-width="2"/>'
+             f'<rect x="270" y="540" width="1060" height="100" fill="url(#hatch)" opacity="0.35"/>'
+             f'<text x="800" y="606" font-family="Georgia, serif" font-size="34" fill="#f3ead2" text-anchor="middle" letter-spacing="6">TOURINFORM</text>')
+    # mappa a pulton (36%, 52% → 576, 468)
+    b.append(f'<rect x="530" y="430" width="92" height="70" fill="#2f4f5f" stroke="{INK}" stroke-width="2"/>' + doc_sheet(540, 418, 70, 60, -6, 4, None, '#f6efdc'))
+    # laptop a pulton (64%, 52% → 1024, 468)
+    b.append(f'<path d="M980 498 L1070 498 L1080 504 L970 504Z" fill="#3a3a40" stroke="{INK}" stroke-width="1.6"/><rect x="984" y="436" width="82" height="62" rx="3" fill="#2a2a30" stroke="{INK}" stroke-width="1.6"/><rect x="990" y="442" width="70" height="50" fill="#9ab8c4"/>'
+             f'<path d="M996 482 L1012 462 L1024 474 L1036 456 L1054 482Z" fill="#5a7a5a" opacity="0.8"/>')
+    b.append(three(['reka', 'bence', 'clara']))
+    scene('iroda.svg', 'A székesfehérvári Tourinform-iroda: falitérkép, rendezvénynaptár, könyvespolc, prospektusállvány, termékvitrin és pult, előtte három szereplő', 'SZÉKESFEHÉRVÁR · TOURINFORM-IRODA · NAPJAINKBAN', ''.join(b))
+
+def korrektura():
+    b = [f'<rect x="26" y="26" width="1548" height="614" fill="#ddd2b8"/>']
+    for k in range(3):
+        x = 140 + k * 480
+        b.append(f'<rect x="{x}" y="80" width="360" height="230" fill="#cfd8d6" stroke="{INK}" stroke-width="3"/><path d="M{x+180} 80 L{x+180} 310 M{x} 195 L{x+360} 195" stroke="{INK}" stroke-width="2"/>')
+    b.append(ground(560, '#a88a62'))
+    b.append(f'<path d="M180 520 L1420 520 L1500 640 L100 640Z" fill="#7a5a3a" stroke="{INK}" stroke-width="2.6"/>')
+    for k in range(5):
+        b.append(doc_sheet(240 + k * 230, 470 + (k % 2) * 16, 170, 120, (k - 2) * 3, 6, ['GYŐR?', 'FEHÉRVÁR', 'HEREND', 'TATA', 'VESZPRÉM'][k] if k else 'KALAUZ', '#f6efdc'))
+    b.append(f'<circle cx="1330" cy="520" r="30" fill="none" stroke="{RED}" stroke-width="5"/><path d="M1350 540 L1390 580" stroke="{INK}" stroke-width="8"/>'
+             f'<rect x="140" y="430" width="70" height="40" fill="{RED}" stroke="{INK}" stroke-width="2"/><rect x="164" y="400" width="22" height="34" fill="#6b4a2a" stroke="{INK}" stroke-width="2"/>')
+    scene('korrektura.svg', 'Korrektúraterem: hosszú asztalon a kalauz kinyomtatott oldalai, pecsét és nagyító', 'KORREKTÚRA · A KALAUZ VÉGSŐ ELLENŐRZÉSE', ''.join(b))
+
 # ============================================================== PORTRÉK
 def portrait(key, title):
     o = P[key]
@@ -489,13 +570,15 @@ def portrait(key, title):
 NAMES = {'titkar': 'Fazekas Ödön', 'tudosito': 'Claire Dubois', 'terkepesz': 'Szilágyi Gerő', 'gyorsiro': 'Bodnár Klára', 'kisgazda': 'Varga Imre',
          'tiszt': 'Kelemen Ákos', 'banktiszt': 'Rosta Endre', 'tanito': 'Juhász Ilona', 'jegyzo': 'Pintér Lajos', 'gazda': 'Kis Bálint',
          'munkanelk': 'Horváth Jenő', 'penztaros': 'Szőke Margit', 'ujsagiro': 'Dénes Pál', 'szaksz': 'Major Teréz', 'mernok': 'Lukács Béla',
-         'polgar': 'Nagy Ilona', 'honved': 'Takács Gyula', 'ugyved': 'Dr. Kertész Pál', 'livia': 'Livia'}
+         'polgar': 'Nagy Ilona', 'honved': 'Takács Gyula', 'ugyved': 'Dr. Kertész Pál', 'livia': 'Livia',
+         'anna': 'Kertész Anna', 'reka': 'Szabó Réka', 'bence': 'Molnár Bence', 'clara': 'Clara Hoffmann'}
+PORTRAITS = ['anna', 'reka', 'bence', 'clara']
 
 def portraits():
-    for k, n in NAMES.items():
-        portrait(k, f'{n} portréja')
+    for k in PORTRAITS:
+        portrait(k, f'{NAMES[k]} portréja')
 
-ALL = ['trianon', 'nemzetgyules', 'szabadsagter', 'piac', 'kavehaz', 'kassa', 'portraits']
+ALL = ['iroda', 'korrektura', 'portraits']
 if __name__ == '__main__':
     import sys
     os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)

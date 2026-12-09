@@ -6,13 +6,15 @@ import { evidenceCountOf, HINT_PENALTY, missingRequirements, PUZZLE_MAX, puzzleS
 import { seededShuffle } from '../engine/shuffle';
 import { Refs } from './ui';
 import { asset } from '../engine/assets';
+import { campaign } from '../engine/content';
 
 interface Props { c: Campaign; s: SaveState; p: Puzzle; dispatch: (a: Action) => void }
 
 export function Hints({ hints, used, onHint, disabled, penalty }: { hints: [string, string]; used: number; onHint: () => void; disabled?: boolean; penalty: number }) {
+  const mentor = campaign.briefing.speaker.split(',')[0];
   return (
     <div className="hints">
-      {hints.slice(0, used).map((h, i) => <p key={i} className="hint"><strong>Livia {i + 1}. tippje:</strong> {h} <Speak text={h} label="A tipp felolvasása" /></p>)}
+      {hints.slice(0, used).map((h, i) => <p key={i} className="hint"><strong>{mentor} {i + 1}. tippje:</strong> {h} <Speak text={h} label="A tipp felolvasása" /></p>)}
       {used < 2 && !disabled && (
         <button type="button" className="btn-secondary" onClick={onHint}>
           Segítség kérése ({used}/2)
@@ -78,8 +80,9 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
             <fieldset>
               <legend className="sr-only">Válaszlehetőségek</legend>
               {choices.map(ch => (
-                <label key={ch.id} className={`option${choice === ch.id ? ' selected' : ''}`}>
+                <label key={ch.id} className={`option${ch.image ? ' option-photo' : ''}${choice === ch.id ? ' selected' : ''}`}>
                   <input type="radio" name={`ch-${p.id}`} value={ch.id} checked={choice === ch.id} onChange={() => setChoice(ch.id)} />
+                  {ch.image && <img className="photo" src={asset(ch.image)} alt={`Fénykép: ${ch.text}`} width={640} height={480} loading="lazy" />}
                   <span>{ch.text}</span>
                 </label>
               ))}
@@ -88,16 +91,18 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
           {p.type === 'match' && (
             <fieldset>
               <legend className="sr-only">Párosítás</legend>
+              {p.left.some(l => l.image) && <p className="small muted">Nézd meg alaposan a fotókat, és mindegyik alatt válaszd ki, hol készült.</p>}
               {p.left.map(l => (
-                <div key={l.id} className="match-row">
+                <div key={l.id} className={`match-row${l.image ? ' match-row-photo' : ''}`}>
+                  {l.image && <img className="photo" src={asset(l.image)} alt={`Fénykép: ${l.text}`} width={640} height={480} loading="lazy" />}
                   <label htmlFor={`m-${p.id}-${l.id}`} className="match-left">{l.text}</label>
                   <select id={`m-${p.id}-${l.id}`} value={match[l.id] ?? ''} onChange={e => setMatch({ ...match, [l.id]: e.target.value })}>
-                    <option value="">– válassz feladatot –</option>
+                    <option value="">– válassz –</option>
                     {rightOptions.map(r => <option key={r.id} value={r.id}>{r.text}</option>)}
                   </select>
                 </div>
               ))}
-              {matchDuplicate && <p className="small warn">Egy feladatot csak egy szereplőhöz rendelhetsz.</p>}
+              {matchDuplicate && <p className="small warn">Minden lehetőséget csak egyszer választhatsz.</p>}
             </fieldset>
           )}
           {p.type === 'classify' && (
@@ -119,7 +124,7 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
               <legend className="small muted">A térkép oldalra görgethető. Minden helynévhez válaszd ki a pont számát.</legend>
               <div className="map-scroll" tabIndex={0} aria-label="Térkép számozott pontokkal">
                 <div className="map-box">
-                  <img src={asset(p.map)} alt="Domborzati vázlattérkép felirat nélkül, számozott pontokkal" width={1600} height={1000} />
+                  <img src={asset(p.map)} alt="Vaktérkép felirat nélkül, számozott pontokkal" width={1600} height={1000} />
                   {p.markers.map(m => {
                     const used = Object.entries(assign).find(([, v]) => v === m.id);
                     return (

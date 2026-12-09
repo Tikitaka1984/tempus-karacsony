@@ -7,108 +7,38 @@ import type { SaveState } from '../../src/engine/types';
 
 const run = (actions: Action[], start: SaveState = newGame(c, 0)) => actions.reduce((s, a) => reduce(c, s, a, 1), start);
 const P = (id: string) => c.puzzles.find(p => p.id === id)!;
-const CH = (id: string) => c.chapters.find(x => x.id === id)!;
+const F = () => c.chapters[0].finalCase;
 
-export const collectTrianon: Action[] = [
+export const K1 = { fehervar: 'p3', veszprem: 'p1', tatabanya: 'p8', papa: 'p7', komarom: 'p5', zirc: 'p9' };
+export const K2 = { f1: 'r-bory', f2: 'r-gorsium', f3: 'r-sumeg', f4: 'r-zirc', f5: 'r-tata', f6: 'r-turul' };
+export const K3 = { gorsium: 'fejer', marton: 'fejer', csokako: 'fejer', herend: 'veszprem', somlo: 'veszprem', bakonybel: 'veszprem', monostor: 'komarom', majk: 'komarom' };
+export const K4 = { mor: 'r-ezerjo', somlo: 'r-juhfark', herend: 'r-porcelan', papa: 'r-kekfesto', polany: 'r-passio', bakonybel: 'r-csillag' };
+export const K5 = ['floralia', 'patara', 'kiralyi', 'bornap', 'vadlud'];
+
+export const collectAll: Action[] = [
   { type: 'SEE_BRIEFING' },
-  { type: 'TALK', witnessId: 'w-titkar' },
-  { type: 'TALK', witnessId: 'w-tudosito' },
-  { type: 'TALK', witnessId: 'w-terkepesz' },
-  { type: 'COLLECT', evidenceId: 'E-beke' },
-  { type: 'COLLECT', evidenceId: 'E-adatok' }
+  ...['w-reka', 'w-bence', 'w-clara'].map(witnessId => ({ type: 'TALK', witnessId }) as Action),
+  ...['E-terkep', 'E-rendezvenyek', 'E-tortenet', 'E-fejer', 'E-veszprem', 'E-komarom', 'E-termekek'].map(evidenceId => ({ type: 'COLLECT', evidenceId }) as Action)
 ];
-const T01_2 = { felvidek: 'cs', karpatalja: 'cs', erdely: 'ro', partium: 'ro', bacska: 'szhsz', murakoz: 'szhsz', burgenland: 'at' };
-const T01_3 = { pozsony: 'm2', kassa: 'm4', kolozsvar: 'm1', temesvar: 'm6', szabadka: 'm9', sopron: 'm8', budapest: 'm5' };
-const T02_2 = { visszakuld: 'igen', miniszterelnok: 'igen', berekeszt: 'igen', nemesi: 'nem', veto: 'nem', koronaz: 'nem' };
-const T02_3 = ['valasztas', 'horthy', 'trianon', 'bethlen', 'karoly', 'tronfosztas', 'paktum'];
-const solveTrianon: Action[] = [
-  ...collectTrianon,
-  { type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' },
-  { type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-adatok'] },
-  { type: 'DECIDE', puzzleId: 'T01-2', answer: T01_2 },
-  { type: 'ATTACH', puzzleId: 'T01-2', evidenceIds: ['E-utodallam'] },
-  { type: 'DECIDE', puzzleId: 'T01-3', answer: T01_3 },
-  { type: 'ATTACH', puzzleId: 'T01-3', evidenceIds: ['E-vazlat'] }
+export const solveAll: Action[] = [
+  ...collectAll,
+  { type: 'DECIDE', puzzleId: 'K1', answer: K1 }, { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-terkep'] },
+  { type: 'DECIDE', puzzleId: 'K2', answer: K2 }, { type: 'ATTACH', puzzleId: 'K2', evidenceIds: ['E-fotoarchivum'] },
+  { type: 'DECIDE', puzzleId: 'K3', answer: K3 }, { type: 'ATTACH', puzzleId: 'K3', evidenceIds: ['E-komarom'] },
+  { type: 'DECIDE', puzzleId: 'K4', answer: K4 }, { type: 'ATTACH', puzzleId: 'K4', evidenceIds: ['E-termekek'] },
+  { type: 'DECIDE', puzzleId: 'K5', answer: K5 }, { type: 'ATTACH', puzzleId: 'K5', evidenceIds: ['E-rendezvenyek'] },
+  { type: 'DECIDE', puzzleId: 'K6', answer: 'veszprem' }, { type: 'ATTACH', puzzleId: 'K6', evidenceIds: ['E-tortenet'] }
 ];
-const solveTalpraRest: Action[] = [
-  { type: 'GO_SCENE', sceneId: 'nemzetgyules' },
-  { type: 'TALK', witnessId: 'w-gyorsiro' },
-  { type: 'TALK', witnessId: 'w-kisgazda' },
-  { type: 'TALK', witnessId: 'w-tiszt' },
-  { type: 'COLLECT', evidenceId: 'E-kormanyzo' },
-  { type: 'COLLECT', evidenceId: 'E-naptar' },
-  { type: 'DECIDE', puzzleId: 'T02-1', answer: 'kompromisszum' },
-  { type: 'ATTACH', puzzleId: 'T02-1', evidenceIds: ['E-kormanyzo', 'E-naptar'] },
-  { type: 'DECIDE', puzzleId: 'T02-2', answer: T02_2 },
-  { type: 'ATTACH', puzzleId: 'T02-2', evidenceIds: ['E-kormanyzo'] },
-  { type: 'DECIDE', puzzleId: 'T02-3', answer: T02_3 },
-  { type: 'ATTACH', puzzleId: 'T02-3', evidenceIds: ['E-naptar'] },
-  { type: 'GO_SCENE', sceneId: 'szabadsagter' },
-  { type: 'TALK', witnessId: 'w-banktiszt' },
-  { type: 'TALK', witnessId: 'w-tanito' },
-  { type: 'TALK', witnessId: 'w-jegyzo' },
-  { type: 'COLLECT', evidenceId: 'E-pengo' },
-  { type: 'COLLECT', evidenceId: 'E-kulpol' },
-  { type: 'DECIDE', puzzleId: 'T03-1', answer: { konszolidacio: 'r-konszolidacio', numerus: 'r-numerus', kulturfoleny: 'r-kulturfoleny', revizio: 'r-revizio', kolcson: 'r-kolcson' } },
-  { type: 'ATTACH', puzzleId: 'T03-1', evidenceIds: ['E-pengo'] },
-  { type: 'DECIDE', puzzleId: 'T03-2', answer: { egyseges: 'pol', nyilt: 'pol', mnb: 'gazd', pengo: 'gazd', tanyasi: 'kult', collegium: 'kult', olasz: 'kul', nepszov: 'kul' } },
-  { type: 'ATTACH', puzzleId: 'T03-2', evidenceIds: ['E-pengo', 'E-valasztas'] },
-  { type: 'DECIDE', puzzleId: 'T03-3', answer: 'kormanypart' },
-  { type: 'ATTACH', puzzleId: 'T03-3', evidenceIds: ['E-valasztas'] }
-];
-const finishTalpra: Action[] = [
-  { type: 'GO_SCENE', sceneId: 'archive-talpra' },
-  { type: 'FINAL_DECIDE', chapterId: 'talpra', statementId: 'b' },
-  { type: 'FINAL_ATTACH', chapterId: 'talpra', evidenceIds: ['E-tudosito', 'E-beke'] }
-];
-const J03_2 = { vallas: 'elso', husz: 'elso', imredy: 'elso', szarmazas: 'masodik', kikereszt: 'masodik', teleki: 'masodik' };
-const solveJobbra: Action[] = [
-  { type: 'GO_SCENE', sceneId: 'piac' },
-  { type: 'TALK', witnessId: 'w-gazda' },
-  { type: 'TALK', witnessId: 'w-munkanelk' },
-  { type: 'TALK', witnessId: 'w-penztaros' },
-  { type: 'COLLECT', evidenceId: 'E-arak' },
-  { type: 'COLLECT', evidenceId: 'E-bankzarlat' },
-  { type: 'DECIDE', puzzleId: 'J01-1', answer: 'ollo' },
-  { type: 'ATTACH', puzzleId: 'J01-1', evidenceIds: ['E-arak'] },
-  { type: 'DECIDE', puzzleId: 'J01-2', answer: ['arak', 'adossag', 'kereslet', 'munkanelk', 'bankzar', 'lemond'] },
-  { type: 'ATTACH', puzzleId: 'J01-2', evidenceIds: ['E-lanc'] },
-  { type: 'DECIDE', puzzleId: 'J01-3', answer: 'deviza' },
-  { type: 'ATTACH', puzzleId: 'J01-3', evidenceIds: ['E-bankzarlat'] },
-  { type: 'GO_SCENE', sceneId: 'kavehaz' },
-  { type: 'TALK', witnessId: 'w-ujsagiro' },
-  { type: 'TALK', witnessId: 'w-szaksz' },
-  { type: 'TALK', witnessId: 'w-mernok' },
-  { type: 'COLLECT', evidenceId: 'E-munkaterv' },
-  { type: 'COLLECT', evidenceId: 'E-kormanyok' },
-  { type: 'DECIDE', puzzleId: 'J02-1', answer: { egyseges: 'b', paktum: 'b', olasz27: 'b', munkaterv: 'g', nep: 'g', oncelu: 'g' } },
-  { type: 'ATTACH', puzzleId: 'J02-1', evidenceIds: ['E-munkaterv', 'E-kormanyok'] },
-  { type: 'DECIDE', puzzleId: 'J02-2', answer: { gombos: 'r-gombos', daranyi: 'r-daranyi', imredy: 'r-imredy', szalasi: 'r-szalasi', szentgyorgyi: 'r-szentgyorgyi' } },
-  { type: 'ATTACH', puzzleId: 'J02-2', evidenceIds: ['E-portrek'] },
-  { type: 'DECIDE', puzzleId: 'J02-3', answer: 'fegyver' },
-  { type: 'ATTACH', puzzleId: 'J02-3', evidenceIds: ['E-gyor'] },
-  { type: 'GO_SCENE', sceneId: 'kassa' },
-  { type: 'TALK', witnessId: 'w-polgar' },
-  { type: 'TALK', witnessId: 'w-honved' },
-  { type: 'TALK', witnessId: 'w-ugyved' },
-  { type: 'COLLECT', evidenceId: 'E-becsi' },
-  { type: 'COLLECT', evidenceId: 'E-zsidotorvenyek' },
-  { type: 'DECIDE', puzzleId: 'J03-1', answer: { kassa: 'k1', komarom: 'k4', ungvar: 'k3', losonc: 'k5', pozsony: 'k6', huszt: 'k7' } },
-  { type: 'ATTACH', puzzleId: 'J03-1', evidenceIds: ['E-vazlat38'] },
-  { type: 'DECIDE', puzzleId: 'J03-2', answer: J03_2 },
-  { type: 'ATTACH', puzzleId: 'J03-2', evidenceIds: ['E-zsidotorvenyek', 'E-portrek'] },
-  { type: 'DECIDE', puzzleId: 'J03-3', answer: ['bankzar', 'gombos', 'gyor', 'becsi', 'karpat', 'masodik'] },
-  { type: 'ATTACH', puzzleId: 'J03-3', evidenceIds: ['E-becsi'] },
-  { type: 'GO_SCENE', sceneId: 'archive-jobbra' },
-  { type: 'FINAL_DECIDE', chapterId: 'jobbra', statementId: 'c' },
-  { type: 'FINAL_ATTACH', chapterId: 'jobbra', evidenceIds: ['E-kassa', 'E-becsi'] }
+export const finish: Action[] = [
+  { type: 'GO_SCENE', sceneId: 'korrektura' },
+  { type: 'FINAL_DECIDE', chapterId: 'regio', statementId: 'b' },
+  { type: 'FINAL_ATTACH', chapterId: 'regio', evidenceIds: ['E-parbeszed', 'E-herend'] }
 ];
 
 describe('pontozás', () => {
-  it('fejezetenkénti és teljes maximum', () => {
-    expect(chapterMax(c, 'talpra')).toBe(9 * 15 + 40);
-    expect(chapterMax(c, 'jobbra')).toBe(9 * 15 + 40);
-    expect(maxScore(c)).toBe(350);
+  it('maximum: 6 × 15 + 40 = 130 pont', () => {
+    expect(chapterMax(c, 'regio')).toBe(6 * 15 + 40);
+    expect(maxScore(c)).toBe(130);
   });
   it('első próbálkozás teljes, második fele, utána 0', () => {
     expect(pointsForAttempt(10, 1)).toBe(10);
@@ -116,162 +46,137 @@ describe('pontozás', () => {
     expect(pointsForAttempt(5, 2)).toBe(3);
     expect(pointsForAttempt(30, 3)).toBe(0);
   });
-  it('hibátlan 1920–1931-es végigjátszás: 175 pont, a fejezet lezárva, a játék még nem', () => {
-    const s = run([...solveTrianon, ...solveTalpraRest, ...finishTalpra]);
-    const a = assess(c, s).chapters.find(x => x.chapter.id === 'talpra')!;
-    expect(a.score).toBe(175);
-    expect(a.done).toBe(true);
-    expect(a.independentCount).toBe(10);
-    expect(s.finished).toBe(false);
-  });
-  it('hibátlan 1931–1939-es végigjátszás: 175 pont', () => {
-    const s = run([{ type: 'SEE_BRIEFING' }, ...solveJobbra]);
-    const r = assess(c, s).chapters.find(x => x.chapter.id === 'jobbra')!;
-    expect(r.score).toBe(175);
-    expect(r.done).toBe(true);
-    expect(r.independentCount).toBe(10);
-  });
-  it('mindkét fejezet: 350 pont, a játék befejezve', () => {
-    const s = run([...solveTrianon, ...solveTalpraRest, ...finishTalpra, ...solveJobbra]);
-    expect(assess(c, s).score).toBe(350);
+  it('hibátlan végigjátszás: 130 pont, a játék befejezve', () => {
+    const s = run([...solveAll, ...finish]);
+    const a = assess(c, s);
+    expect(a.score).toBe(130);
+    expect(a.chapters[0].independentCount).toBe(7);
     expect(s.finished).toBe(true);
     expect(s.finishedAt).toBe(1);
   });
   it('tippenként 2 pont levonás (legfeljebb 2 tipp), és csökken az önállóság', () => {
-    const s = run([...collectTrianon, { type: 'HINT', target: 'T01-1' }, { type: 'HINT', target: 'T01-1' }, { type: 'HINT', target: 'T01-1' },
-      { type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }, { type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-adatok'] }]);
-    expect(s.puzzles['T01-1'].hintsUsed).toBe(2);
-    expect(puzzleScore(s.puzzles['T01-1'])).toBe(11);
+    const s = run([...collectAll, { type: 'HINT', target: 'K1' }, { type: 'HINT', target: 'K1' }, { type: 'HINT', target: 'K1' },
+      { type: 'DECIDE', puzzleId: 'K1', answer: K1 }, { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-terkep'] }]);
+    expect(s.puzzles.K1.hintsUsed).toBe(2);
+    expect(puzzleScore(s.puzzles.K1)).toBe(11);
     expect(assess(c, s).independentCount).toBe(0);
   });
   it('hibás döntés után célzott visszajelzés, csökkentett pont', () => {
-    let s = run([...collectTrianon, { type: 'DECIDE', puzzleId: 'T01-1', answer: 'fele' }]);
-    expect(s.puzzles['T01-1'].lastFeedback).toBe(P('T01-1').wrongFeedback);
-    s = run([{ type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }], s);
-    expect(s.puzzles['T01-1'].decisionPoints).toBe(5);
-    expect(s.puzzles['T01-1'].lastFeedback).toBeUndefined();
+    let s = run([...collectAll, { type: 'DECIDE', puzzleId: 'K6', answer: 'emlekhely' }]);
+    expect(s.puzzles.K6.decisionAttempts).toBe(0);   // K2 előtt zárolt
+    s = run([{ type: 'DECIDE', puzzleId: 'K2', answer: K2 }, { type: 'ATTACH', puzzleId: 'K2', evidenceIds: ['E-fotoarchivum'] },
+      { type: 'DECIDE', puzzleId: 'K6', answer: 'emlekhely' }], s);
+    expect(s.puzzles.K6.lastFeedback).toBe(P('K6').wrongFeedback);
+    s = run([{ type: 'DECIDE', puzzleId: 'K6', answer: 'veszprem' }], s);
+    expect(s.puzzles.K6.decisionPoints).toBe(5);
+    expect(s.puzzles.K6.lastFeedback).toBeUndefined();
   });
-  it('két kötelező bizonyítéknál egy is kevés', () => {
-    const base = run([...solveTrianon, { type: 'GO_SCENE', sceneId: 'nemzetgyules' }, { type: 'COLLECT', evidenceId: 'E-kormanyzo' }, { type: 'COLLECT', evidenceId: 'E-naptar' }]);
-    const s = run([{ type: 'DECIDE', puzzleId: 'T02-1', answer: 'kompromisszum' }, { type: 'ATTACH', puzzleId: 'T02-1', evidenceIds: ['E-kormanyzo'] }], base);
-    expect(s.puzzles['T02-1'].stage).toBe('evidence');
-    expect(s.puzzles['T02-1'].lastFeedback).toBe(P('T02-1').evidenceWrongFeedback);
-  });
-  it('megoldott ügy ismétlése nem növeli a pontot (nem farmolható)', () => {
-    const s1 = run(solveTrianon);
-    const s2 = run([{ type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }, { type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-adatok'] }], s1);
+  it('megoldott feladvány ismétlése nem növeli a pontot (nem farmolható)', () => {
+    const s1 = run(solveAll);
+    const s2 = run([{ type: 'DECIDE', puzzleId: 'K1', answer: K1 }, { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-terkep'] }], s1);
     expect(s2).toEqual(s1);
   });
   it('nem birtokolt bizonyíték nem csatolható', () => {
-    const s = run([...collectTrianon, { type: 'DECIDE', puzzleId: 'T01-2', answer: T01_2 }]);
-    expect(s.puzzles['T01-2'].decisionAttempts).toBe(0);   // T01-1 előtt zárolt
-    const t = run([...collectTrianon, { type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }, { type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-pengo'] }]);
-    expect(t.puzzles['T01-1'].evidenceAttempts).toBe(0);
+    const t = run([{ type: 'SEE_BRIEFING' }, { type: 'COLLECT', evidenceId: 'E-terkep' }, { type: 'DECIDE', puzzleId: 'K1', answer: K1 },
+      { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-fejer'] }]);
+    expect(t.puzzles.K1.evidenceAttempts).toBe(0);
   });
 });
 
 describe('zárolás és állapotátmenetek', () => {
   it('feladvány bizonyíték nélkül zárolt, és zárolt feladványra nem lehet dönteni', () => {
     const s0 = newGame(c, 0);
-    expect(puzzleStatus(s0, P('T01-1'))).toBe('locked');
-    expect(run([{ type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }], s0).puzzles['T01-1'].decisionAttempts).toBe(0);
+    expect(puzzleStatus(s0, P('K1'))).toBe('locked');
+    expect(run([{ type: 'DECIDE', puzzleId: 'K1', answer: K1 }], s0).puzzles.K1.decisionAttempts).toBe(0);
   });
   it('zárolt → elérhető → folyamatban → megoldva', () => {
     let s = newGame(c, 0);
-    expect(puzzleStatus(s, P('T01-1'))).toBe('locked');
-    s = run(collectTrianon, s);
-    expect(puzzleStatus(s, P('T01-1'))).toBe('available');
-    s = run([{ type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }], s);
-    expect(puzzleStatus(s, P('T01-1'))).toBe('inProgress');
-    s = run([{ type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-adatok'] }], s);
-    expect(puzzleStatus(s, P('T01-1'))).toBe('solved');
+    s = run([{ type: 'COLLECT', evidenceId: 'E-rendezvenyek' }], s);
+    expect(puzzleStatus(s, P('K5'))).toBe('available');
+    s = run([{ type: 'DECIDE', puzzleId: 'K5', answer: K5 }], s);
+    expect(puzzleStatus(s, P('K5'))).toBe('inProgress');
+    s = run([{ type: 'ATTACH', puzzleId: 'K5', evidenceIds: ['E-rendezvenyek'] }], s);
+    expect(puzzleStatus(s, P('K5'))).toBe('solved');
   });
-  it('mindkét időkapu nyitva az elején, a további helyszínek feltételhez kötöttek', () => {
-    const s0 = newGame(c, 0);
-    expect(isSceneOpen(s0, c.scenes.find(x => x.id === 'trianon')!)).toBe(true);
-    expect(isSceneOpen(s0, c.scenes.find(x => x.id === 'piac')!)).toBe(true);
-    expect(isSceneOpen(s0, c.scenes.find(x => x.id === 'nemzetgyules')!)).toBe(false);
-    expect(isSceneOpen(s0, c.scenes.find(x => x.id === 'kassa')!)).toBe(false);
-    expect(run([{ type: 'GO_SCENE', sceneId: 'nemzetgyules' }]).currentSceneId).toBe('trianon');
-    expect(run([{ type: 'GO_SCENE', sceneId: 'piac' }]).currentSceneId).toBe('piac');
+  it('a K3 a térképes feladvány (K1) után, a K6 a képfelismerés (K2) után nyílik meg', () => {
+    const s = run(collectAll);
+    expect(puzzleStatus(s, P('K3'))).toBe('locked');
+    expect(puzzleStatus(s, P('K6'))).toBe('locked');
+    const t = run([{ type: 'DECIDE', puzzleId: 'K1', answer: K1 }, { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-terkep'] }], s);
+    expect(puzzleStatus(t, P('K3'))).toBe('available');
   });
-  it('a fejezet lezárása csak a fejezet összes feladványa után nyílik meg', () => {
-    const s = run(solveTrianon);
-    expect(finalOpen(s, c, 'talpra')).toBe(false);
-    expect(finalOpen(run(solveTalpraRest, s), c, 'talpra')).toBe(true);
-    expect(finalOpen(run(solveTalpraRest, s), c, 'jobbra')).toBe(false);
-    expect(run([{ type: 'FINAL_DECIDE', chapterId: 'talpra', statementId: 'b' }]).finals.talpra.decisionAttempts).toBe(0);
+  it('a korrektúraterem és az ügy lezárása csak mind a hat feladvány után nyílik meg', () => {
+    const korr = c.scenes.find(x => x.id === 'korrektura')!;
+    const partial = run(solveAll.slice(0, -2));
+    expect(isSceneOpen(partial, korr)).toBe(false);
+    expect(finalOpen(partial, c, 'regio')).toBe(false);
+    expect(run([{ type: 'GO_SCENE', sceneId: 'korrektura' }], partial).currentSceneId).toBe('iroda');
+    const all = run(solveAll);
+    expect(isSceneOpen(all, korr)).toBe(true);
+    expect(finalOpen(all, c, 'regio')).toBe(true);
   });
   it('újrakezdés: tiszta állapot, a mozgásbeállítás megmarad', () => {
-    const s = run([...solveTrianon, { type: 'SET_REDUCED_MOTION', value: true }, { type: 'RESTART' }]);
+    const s = run([...solveAll, { type: 'SET_REDUCED_MOTION', value: true }, { type: 'RESTART' }]);
     expect(s.evidenceIds).toEqual([]);
-    expect(s.puzzles['T01-1'].stage).toBe('decision');
+    expect(s.puzzles.K1.stage).toBe('decision');
     expect(s.reducedMotion).toBe(true);
     expect(s.briefingSeen).toBe(false);
   });
 });
 
 describe('döntésellenőrzés', () => {
-  it('párosítás: hiányos vagy elterelő válasz nem fogadható el', () => {
-    const p = P('J02-2');
-    expect(checkDecision(p, { gombos: 'r-gombos', daranyi: 'r-daranyi' })).toBe(false);
-    expect(checkDecision(p, { gombos: 'r-gombos', daranyi: 'r-daranyi', imredy: 'r-bethlen', szalasi: 'r-szalasi', szentgyorgyi: 'r-szentgyorgyi' })).toBe(false);
-    expect(checkDecision(p, 'r-gombos')).toBe(false);
+  it('képfelismerés (párosítás): hiányos, felcserélt vagy elterelő válasz nem jó', () => {
+    const p = P('K2');
+    expect(checkDecision(p, K2)).toBe(true);
+    expect(checkDecision(p, { f1: 'r-bory', f2: 'r-gorsium' })).toBe(false);
+    expect(checkDecision(p, { ...K2, f5: 'r-monostor' })).toBe(false);
+    expect(checkDecision(p, { ...K2, f3: 'r-zirc', f4: 'r-sumeg' })).toBe(false);
+    expect(checkDecision(p, 'r-bory')).toBe(false);
   });
-  it('időrend: csak a pontos sorrend fogadható el', () => {
-    const p = P('T02-3');
-    expect(checkDecision(p, T02_3)).toBe(true);
-    expect(checkDecision(p, ['valasztas', 'trianon', 'horthy', 'bethlen', 'karoly', 'tronfosztas', 'paktum'])).toBe(false);
-    expect(checkDecision(p, ['valasztas', 'paktum'])).toBe(false);
+  it('térkép: minden helynévhez a helyes pont; az elterelő pontok nem jók', () => {
+    const p = P('K1');
+    expect(checkDecision(p, K1)).toBe(true);
+    expect(checkDecision(p, { ...K1, zirc: 'p1', veszprem: 'p9' })).toBe(false);
+    expect(checkDecision(p, { ...K1, fehervar: 'p2' })).toBe(false);
   });
-  it('két bizonyítékos feladvány: pontosan a kettő kötelező, félrevezető nem jó', () => {
-    const p = P('T02-1');
-    expect(checkEvidence(p, ['E-naptar', 'E-kormanyzo'])).toBe(true);
-    expect(checkEvidence(p, ['E-kormanyzo'])).toBe(false);
-    expect(checkEvidence(p, ['E-kormanyzo', 'E-beke'])).toBe(false);
-    expect(checkEvidence(p, ['E-kormanyzo', 'E-kormanyzo'])).toBe(false);
-    expect(checkEvidence(P('T03-1'), ['E-foldreform'])).toBe(true);
+  it('besorolás: minden látnivalónak a helyes megyében kell lennie', () => {
+    const p = P('K3');
+    expect(checkDecision(p, K3)).toBe(true);
+    expect(checkDecision(p, { ...K3, csokako: 'komarom' })).toBe(false);
   });
-  it('térkép: minden helynévhez a helyes pont, egy pont csak egyszer', () => {
-    const p = P('T01-3');
-    expect(checkDecision(p, T01_3)).toBe(true);
-    expect(checkDecision(p, { ...T01_3, temesvar: 'm1', kolozsvar: 'm6' })).toBe(false);
-    expect(checkDecision(p, { budapest: 'm5' })).toBe(false);
+  it('rendezvénynaptár: csak a pontos sorrend fogadható el', () => {
+    const p = P('K5');
+    expect(checkDecision(p, K5)).toBe(true);
+    expect(checkDecision(p, ['patara', 'floralia', 'kiralyi', 'bornap', 'vadlud'])).toBe(false);
   });
-  it('besorolás: minden elemnek a helyes kategóriában kell lennie', () => {
-    const p = P('T02-2');
-    expect(checkDecision(p, T02_2)).toBe(true);
-    expect(checkDecision(p, { ...T02_2, veto: 'igen' })).toBe(false);
-    expect(checkDecision(p, ['igen'])).toBe(false);
-    expect(checkDecision(P('J03-2'), J03_2)).toBe(true);
+  it('egy bizonyítékos feladvány: az elfogadott iratok bármelyike jó, más nem', () => {
+    expect(checkEvidence(P('K3'), ['E-fejer'])).toBe(true);
+    expect(checkEvidence(P('K3'), ['E-veszprem'])).toBe(true);
+    expect(checkEvidence(P('K3'), ['E-rendezvenyek'])).toBe(false);
+    expect(checkEvidence(P('K2'), ['E-komarom'])).toBe(true);
   });
-  it('1920-as záró bizonyítékok: a békeszerződés és a tudósító jegyzete', () => {
-    const f = CH('talpra').finalCase;
-    expect(checkFinalEvidence(f, ['E-beke', 'E-tudosito'])).toBe(true);
-    expect(checkFinalEvidence(f, ['E-beke'])).toBe(false);
-    expect(checkFinalEvidence(f, ['E-beke', 'E-pengo'])).toBe(false);
-    expect(checkFinalEvidence(f, ['E-tudosito', 'E-adatok'])).toBe(false);
-  });
-  it('1930-as záró bizonyítékok: a bécsi határozat és a kassai feljegyzés', () => {
-    const f = CH('jobbra').finalCase;
-    expect(checkFinalEvidence(f, ['E-becsi', 'E-kassa'])).toBe(true);
-    expect(checkFinalEvidence(f, ['E-becsi', 'E-gyor'])).toBe(false);
-    expect(checkFinalEvidence(f, ['E-kassa', 'E-vazlat38'])).toBe(false);
+  it('záró ügy: a herendi szórólap kötelező, mellé a jegyzet vagy a Veszprém megyei táblázat', () => {
+    const f = F();
+    expect(checkFinalEvidence(f, ['E-herend', 'E-parbeszed'])).toBe(true);
+    expect(checkFinalEvidence(f, ['E-herend', 'E-veszprem'])).toBe(true);
+    expect(checkFinalEvidence(f, ['E-herend'])).toBe(false);
+    expect(checkFinalEvidence(f, ['E-parbeszed', 'E-veszprem'])).toBe(false);
+    expect(checkFinalEvidence(f, ['E-herend', 'E-komarom'])).toBe(false);
   });
 });
 
 describe('játékidő-mérés', () => {
-  it('ügyenkénti idő a megnyitástól a megoldásig', () => {
-    let s = run(collectTrianon);
-    s = reduce(c, s, { type: 'OPEN', target: 'T01-1' }, 60_000);
-    s = reduce(c, s, { type: 'OPEN', target: 'T01-1' }, 90_000);
-    s = reduce(c, s, { type: 'DECIDE', puzzleId: 'T01-1', answer: 'ketharmad' }, 120_000);
-    s = reduce(c, s, { type: 'ATTACH', puzzleId: 'T01-1', evidenceIds: ['E-adatok'] }, 210_000);
-    expect(durations(c, s).find(d => d.id === 'T01-1')!.minutes).toBe(2.5);
-    expect(durations(c, s).find(d => d.id === 'T01-2')!.minutes).toBeNull();
+  it('feladványonkénti idő a megnyitástól a megoldásig', () => {
+    let s = run(collectAll);
+    s = reduce(c, s, { type: 'OPEN', target: 'K1' }, 60_000);
+    s = reduce(c, s, { type: 'OPEN', target: 'K1' }, 90_000);
+    s = reduce(c, s, { type: 'DECIDE', puzzleId: 'K1', answer: K1 }, 120_000);
+    s = reduce(c, s, { type: 'ATTACH', puzzleId: 'K1', evidenceIds: ['E-terkep'] }, 210_000);
+    expect(durations(c, s).find(d => d.id === 'K1')!.minutes).toBe(2.5);
+    expect(durations(c, s).find(d => d.id === 'K2')!.minutes).toBeNull();
     expect(totalMinutes(s, 300_000)).toBe(5);
   });
   it('zárolt feladvány megnyitása nem indítja az órát', () => {
-    expect(reduce(c, newGame(c, 0), { type: 'OPEN', target: 'T01-2' }, 5).puzzles['T01-2'].openedAt).toBeUndefined();
+    expect(reduce(c, newGame(c, 0), { type: 'OPEN', target: 'K3' }, 5).puzzles.K3.openedAt).toBeUndefined();
   });
 });

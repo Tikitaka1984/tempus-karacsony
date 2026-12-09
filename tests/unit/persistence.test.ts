@@ -6,11 +6,11 @@ describe('mentés', () => {
   it('üres tárolónál üres eredmény', () => expect(loadSave(c).kind).toBe('empty'));
 
   it('mentés és visszatöltés', () => {
-    const s = reduce(c, newGame(c, 0), { type: 'TALK', witnessId: 'w-titkar' }, 1);
+    const s = reduce(c, newGame(c, 0), { type: 'TALK', witnessId: 'w-reka' }, 1);
     expect(writeSave(s)).toBe(true);
     const r = loadSave(c);
     expect(r.kind).toBe('ok');
-    if (r.kind === 'ok') expect(r.state.evidenceIds).toContain('E-utodallam');
+    if (r.kind === 'ok') expect(r.state.evidenceIds).toContain('E-fotoarchivum');
   });
 
   it('sérült mentés: biztonságos újrakezdés tájékoztatással', () => {
@@ -22,7 +22,7 @@ describe('mentés', () => {
 
   it('hiányos szerkezetű mentés elutasítva', () => {
     const s = newGame(c, 0) as unknown as Record<string, unknown>;
-    delete (s.puzzles as Record<string, unknown>)['J01-1'];
+    delete (s.puzzles as Record<string, unknown>)['K4'];
     localStorage.setItem(SAVE_KEY, JSON.stringify(s));
     expect(loadSave(c).kind).toBe('reset');
   });

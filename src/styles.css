@@ -179,6 +179,15 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .option input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: var(--gold); }
 .option.selected { border-color: var(--gold); background: #46361f; box-shadow: 0 0 0 1px var(--gold) inset; }
 .match-row { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; }
+.photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 2px solid var(--line); background: #2a241a; }
+.puzzle fieldset:has(.option-photo) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.option-photo { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+.option-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.option-photo { position: relative; }
+.option-photo span { font-weight: 700; font-family: var(--serif); text-align: center; }
+.option-photo:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.match-row-photo { grid-template-columns: 1fr; gap: 6px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.match-row-photo .photo { max-width: 380px; }
 .match-left { font-weight: 700; font-family: var(--serif); font-size: 0.95rem; color: var(--gold-2); }
 select { font: inherit; min-height: 44px; width: 100%; background: var(--panel-3); color: var(--text); border: 1px solid var(--gold-dark); border-radius: 10px; padding: 6px 10px; }
 .feedback { padding: 10px 14px; border-radius: 10px; }

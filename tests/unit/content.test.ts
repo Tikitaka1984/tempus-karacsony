@@ -4,23 +4,31 @@ import type { Campaign } from '../../src/engine/types';
 describe('tartalomcsomag', () => {
   it('nincs hibás hivatkozás', () => expect(contentErrors).toEqual([]));
 
-  it('terjedelem: 1920–1931 (3 helyszín, 9 feladvány) és 1931–1939 (3 helyszín, 9 feladvány), térképpel', () => {
-    expect(campaign.chapters.map(ch => ch.id)).toEqual(['talpra', 'jobbra']);
-    expect(campaign.scenes.filter(s => s.era === 'talpra').map(s => s.id)).toEqual(['trianon', 'nemzetgyules', 'szabadsagter']);
-    expect(campaign.scenes.filter(s => s.era === 'jobbra').map(s => s.id)).toEqual(['piac', 'kavehaz', 'kassa']);
-    expect(campaign.puzzles.map(p => p.id)).toEqual(['T01-1', 'T01-2', 'T01-3', 'T02-1', 'T02-2', 'T02-3', 'T03-1', 'T03-2', 'T03-3',
-      'J01-1', 'J01-2', 'J01-3', 'J02-1', 'J02-2', 'J02-3', 'J03-1', 'J03-2', 'J03-3']);
-    expect(campaign.witnesses).toHaveLength(18);
-    expect(campaign.chapters.map(ch => ch.seal)).toEqual(['1920', '1938']);
+  it('terjedelem: egy helyszín (iroda) + korrektúra, 6 feladvány és 1 záró ügy – egy tanórára méretezve', () => {
+    expect(campaign.chapters.map(ch => ch.id)).toEqual(['regio']);
+    expect(campaign.scenes.map(s => s.id)).toEqual(['iroda', 'korrektura']);
+    expect(campaign.puzzles.map(p => p.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6']);
+    expect(campaign.puzzles.every(p => p.sceneId === 'iroda')).toBe(true);
+    expect(campaign.witnesses).toHaveLength(3);
+    expect(campaign.puzzles.map(p => p.type)).toEqual(['map', 'match', 'classify', 'match', 'order', 'choice']);
   });
 
-  it('az érettségi minimumkövetelmény fogalmai, személyei, topográfiája és évszámai szerepelnek', () => {
+  it('a fejezet kulcsadatai szerepelnek (megyék, látnivalók, termékek, rendezvények)', () => {
     const all = JSON.stringify(campaign).toLowerCase();
-    ['konszolidáció', 'antiszemit', 'numerus clausus', 'földreform', 'népszövetségi kölcsön', 'pengő', 'Magyar Nemzeti Bank', 'revízió',
-      'irredent', 'kultúrfölény', 'agrárolló', 'népi mozgalom', 'nyilas', 'nyílt', 'titkos', 'zsidótörvény', 'győri program', 'első bécsi döntés',
-      'Teleki Pál', 'Bethlen István', 'Klebelsberg Kunó', 'Gömbös Gyula', 'Imrédy Béla', 'Szent-Györgyi Albert', 'Horthy Miklós',
-      'Felvidék', 'Kárpátalja', 'Csehszlovákia', 'Románia', '1920. június 4', '1920. március 1', '1927', '1932', '1938. november 2', '1939 márciusában']
+    ['Fejér', 'Veszprém', 'Komárom-Esztergom', 'Székesfehérvár', 'Tatabánya', 'Bakony', 'Vértes', 'Gerecse', 'Velencei-tó', 'Gorsium', 'Bory-vár',
+      'Sümeg', 'Zirc', 'Tata', 'Turul', 'Herend', '1826', '1851', 'Viktória', 'ezerjó', 'juhfark', 'kékfest', 'passió', 'Pannon Csillagda',
+      'Floralia', 'Patara', 'Királyi Napok', 'Móri Bornapok', 'Vadlúd', 'királyok városa', 'királynék városa', 'Samu', '300 ezer']
       .forEach(x => expect(all, x).toContain(x.toLowerCase()));
+  });
+
+  it('képfelismerés: a fotók a projektben vannak, és sem a felirat, sem az alt szöveg nem árulja el a megoldást', async () => {
+    const { assetExists } = await import('../../src/engine/assets');
+    const photos = campaign.puzzles.flatMap(p => (p.type === 'match' ? p.left : p.type === 'choice' ? p.choices : []).filter(x => x.image));
+    expect(photos.length).toBe(10);
+    photos.forEach(ph => {
+      expect(assetExists(ph.image!), ph.image).toBe(true);
+      expect(ph.text).toMatch(/^(\d\. fotó|[A-D] kép)$/);
+    });
   });
 
   it('minden tanúnak és jelenetnek van képfájlja a projektben', async () => {
@@ -47,7 +55,7 @@ describe('tartalomcsomag', () => {
 
   it('a válaszlehetőségek hossza kiegyensúlyozott (a leghosszabb legfeljebb kétszerese a legrövidebbnek)', () => {
     campaign.puzzles.forEach(p => {
-      if (p.type !== 'choice') return;
+      if (p.type !== 'choice' || p.choices.some(ch => ch.image)) return;
       const l = p.choices.map(ch => ch.text.length);
       expect(Math.max(...l) / Math.min(...l)).toBeLessThanOrEqual(2.1);
     });

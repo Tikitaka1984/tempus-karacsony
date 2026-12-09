@@ -1,7 +1,7 @@
 // Verziózott helyi mentés (localStorage), személyes adat nélkül.
 import type { Campaign, SaveState } from '../engine/types';
 
-export const SAVE_KEY = 'tempus-horthy.save.v1';
+export const SAVE_KEY = 'tempus-kozepdunantul.save.v1';
 
 export type LoadResult =
   | { kind: 'empty' }

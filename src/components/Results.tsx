@@ -120,7 +120,7 @@ function certificateCanvas(st: Student, cert: ReturnType<typeof certificateOf>, 
   txt(`Név: ${st.name}`, 50, 160, 'bold 24px Georgia, serif');
   txt(`Osztály: ${st.klass || '–'}`, 50, 194, '20px Georgia, serif');
   txt(`Dátum: ${fmtDate(cert.date)}`, 50, 226, '20px Georgia, serif');
-  txt(`Állapot: ${cert.finished ? 'mindkét ügy lezárva' : 'részeredmény'}`, 50, 258, '20px Georgia, serif');
+  txt(`Állapot: ${cert.finished ? 'az ügy lezárva' : 'részeredmény'}`, 50, 258, '20px Georgia, serif');
   txt(`${cert.a.score} / ${cert.a.max} pont`, W - 50, 166, 'bold 40px Georgia, serif', 'right');
   txt(`Megoldva: ${cert.a.solvedCount} / ${cert.a.total} • segítség: ${cert.a.totalHints} • hibás próba: ${cert.a.wrongAttempts}`, W - 50, 200, '18px Georgia, serif', 'right');
   txt(`Játékidő: ${minutes} perc`, W - 50, 228, '18px Georgia, serif', 'right');
@@ -166,7 +166,7 @@ function Certificate({ s }: { s: SaveState }) {
         <>
           <article className="certificate" data-testid="certificate" lang="hu">
             <header>
-              <p className="cert-kicker">TEMPUS • Chronos Archívum</p>
+              <p className="cert-kicker">TEMPUS • Turisztikai nyomozás</p>
               <h3>Teljesítési igazolás</h3>
               <p className="cert-game">{cert.title} ({cert.version})</p>
             </header>
@@ -175,7 +175,7 @@ function Certificate({ s }: { s: SaveState }) {
                 <div><dt>Név</dt><dd data-testid="cert-name">{st.name.trim()}</dd></div>
                 <div><dt>Osztály</dt><dd>{st.klass.trim() || '–'}</dd></div>
                 <div><dt>Dátum</dt><dd>{fmtDate(cert.date)}</dd></div>
-                <div><dt>Állapot</dt><dd>{s.finished ? 'mindkét ügy lezárva' : 'részeredmény'}</dd></div>
+                <div><dt>Állapot</dt><dd>{s.finished ? 'az ügy lezárva' : 'részeredmény'}</dd></div>
               </dl>
               <div className="cert-score"><strong>{cert.a.score}</strong> / {cert.a.max} pont
                 <span>megoldva {cert.a.solvedCount} / {cert.a.total} • segítség {cert.a.totalHints} • hibás próba {cert.a.wrongAttempts} • {minutes} perc</span>
@@ -260,7 +260,7 @@ export function Results({ c, s, onBack, onRestart }: { c: Campaign; s: SaveState
   return (
     <main className="page" data-testid="results">
       <p className="eyebrow">{t('Eredménylap')}</p>
-      <h1>{s.finished ? t('Mindkét ügy lezárva') : t('Részeredmény')}</h1>
+      <h1>{s.finished ? t('Az ügy lezárva') : t('Részeredmény')}</h1>
       <div className="score" aria-label={t('Pontszám: {a} a {b}-ból', { a: a.score, b: a.max })}>
         <div className="medal" style={{ ['--p' as string]: `${(a.score / a.max) * 360}deg` }}>
           <span className="score-num">{a.score}</span><span className="score-max">/ {a.max} pont</span>

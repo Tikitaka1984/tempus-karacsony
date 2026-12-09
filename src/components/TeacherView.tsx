@@ -31,7 +31,7 @@ function VerifyCertificate({ max, total }: { max: number; total: number }) {
         <div className="verify-ok" role="status" data-testid="verify-ok">
           <p><strong>Érvényes kód.</strong> A kódban rögzített eredmény:</p>
           <ul>
-            <li>Állapot: {res.finished ? 'mindkét ügy lezárva' : 'részeredmény'}</li>
+            <li>Állapot: {res.finished ? 'az ügy lezárva' : 'részeredmény'}</li>
             <li>Pontszám: <strong>{res.score} / {max}</strong></li>
             <li>Megoldott feladat: {res.solved} / {total}</li>
             <li>Felhasznált segítség: {res.hints} • hibás próbálkozás: {res.wrong}</li>

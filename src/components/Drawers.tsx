@@ -21,7 +21,7 @@ export function Drawer({ kind, c, s, dispatch, onClose, onTeacher, onTravel }: P
 
   if (kind === 'map') {
     return (
-      <Modal title="Térkép – időkapuk" onClose={onClose}>
+      <Modal title="Helyszínek" onClose={onClose}>
         {c.chapters.map(ch => (
         <section key={ch.id} className="map-chapter">
         <h3>{ch.title} <span className="muted small">{ch.eraLabel}{isChapterDone(s, ch.id) ? ' • lezárva ✓' : ''}</span></h3>
@@ -78,19 +78,19 @@ export function Drawer({ kind, c, s, dispatch, onClose, onTeacher, onTravel }: P
 
   if (kind === 'help') {
     return (
-      <Modal title="Segítség – Livia" onClose={onClose}>
+      <Modal title={`Segítség – ${c.briefing.speaker.split(',')[0]}`} onClose={onClose}>
         <div className="witness">
-          <img src={asset('assets/portraits/livia.svg')} alt="Livia portréja" width={72} height={72} />
-          <p>„Itt vagyok, nyomozó. Így haladj:”</p>
+          <img src={asset(c.briefing.portrait)} alt={`${c.briefing.speaker.split(',')[0]} portréja`} width={72} height={72} />
+          <p>„Itt vagyok, gyakornok. Így haladj:”</p>
         </div>
         <ol>
           <li>Kattints a helyszín elemeire (vagy válaszd ki őket a kép alatti listából): beszélj a tanúkkal, vizsgáld meg a tárgyakat.</li>
           <li>A megszerzett bizonyítékokat a <strong>Bizonyítéktárban</strong> olvashatod el.</li>
           <li>A <strong>Nyomozási feladatok</strong> a szükséges bizonyítékok után nyílnak meg. Minden döntés után bizonyítékkal is alá kell támasztanod.</li>
           <li>Ha elakadsz, a feladványnál kérj tippet a <strong>Segítség kérése</strong> gombbal (feladványonként kettő, mindegyik pontlevonással jár).</li>
-          <li>Egy fejezet minden feladványa után az időkapu visszavisz az <strong>archívumba</strong>, ahol lezárhatod az ügyet. A <strong>Térképen</strong> bármikor átléphetsz a másik fejezet időkapujára.</li>
+          <li>Ha mind a hat feladványt megoldottad, a <strong>korrektúraterembe</strong> léphetsz, ahol lezárhatod az ügyet: meg kell találnod a kalauz hamis bejegyzését.</li>
         </ol>
-        <p className="small muted">A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Tankönyvi összefoglaló” jelölésűek a tankönyvek tartalmát foglalják össze, oldalszámmal.</p>
+        <p className="small muted">A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Tankönyvi összefoglaló” jelölésűek a 7. fejezet (Közép-Dunántúl) tartalmát foglalják össze, a táblázat vagy a keretes rész megjelölésével.</p>
       </Modal>
     );
   }

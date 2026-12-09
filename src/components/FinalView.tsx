@@ -69,7 +69,7 @@ export function FinalView({ c, ch, s, dispatch, onResults }: { c: Campaign; ch: 
           <p className="feedback feedback-ok"><strong>Ügy lezárva.</strong> Pontszám: {finalScore(pr)} / {FINAL_MAX}{pr.hintsUsed > 0 && ` (tippek miatt −${pr.hintsUsed * HINT_PENALTY.final})`}</p>
           <p>{reveal(f.explanation)}</p>
           <Speak text={reveal(f.explanation)} label="A magyarázat felolvasása" />
-          <p className="record"><span className="tag tag-book">Visszaállított bejegyzés</span> {f.correctedRecord}</p>
+          <p className="record"><span className="tag tag-book">Visszaállított bejegyzés</span> {reveal(f.correctedRecord)}</p>
           <Refs refs={f.textbookRefs} />
           <button className="btn-primary" onClick={onResults}>Eredménylap megnyitása</button>
           {s.finished && <RestartBox onConfirm={() => dispatch({ type: 'RESTART' })} />}

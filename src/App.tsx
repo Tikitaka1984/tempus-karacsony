@@ -89,15 +89,15 @@ export default function App() {
   if (!s.briefingSeen) {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
-        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/szabadsagter.svg')})` }} />
+        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/iroda.svg')})` }} />
         <div className="briefing-card">
-          <p className="eyebrow">Chronos Archívum • TEMPUS egység</p>
+          <p className="eyebrow">TEMPUS • turisztikai nyomozás • 13. évfolyam</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
           <Meander />
           {notice && <p className="warn-box" role="status">{notice} <button className="btn-ghost" onClick={dismissNotice}>Rendben</button></p>}
           <div className="speaker">
-            <img src={asset(c.briefing.portrait)} alt="Livia portréja" width={112} height={112} />
+            <img src={asset(c.briefing.portrait)} alt={`${c.briefing.speaker.split(',')[0]} portréja`} width={112} height={112} />
             <div>
               <h2>{c.briefing.speaker.split(',')[0]}</h2>
               <p className="muted small">{c.briefing.speaker.split(',').slice(1).join(',').trim()}</p>
@@ -107,8 +107,8 @@ export default function App() {
             <span className="aa" aria-hidden="true">Aa</span> Olvasássegítő (diszlexia): betűtípus, méret, háttér, felolvasás
           </button>
           <div className="bubbles">{c.briefing.lines.map((l, i) => <p key={i} className="bubble">{l}</p>)}</div>
-          <Speak text={c.briefing.lines} label="Livia szövegének felolvasása" />
-          <h2 className="gate-title">Válassz időkaput</h2>
+          <Speak text={c.briefing.lines} label="Az eligazítás felolvasása" />
+          <h2 className="gate-title">Indulás</h2>
           <div className="gates">
             {c.chapters.map(ch => (
               <button key={ch.id} className={`gate-card gate-${ch.id}`} onClick={() => { dispatch({ type: 'SEE_BRIEFING' }); dispatch({ type: 'GO_SCENE', sceneId: ch.startSceneId }); }}>

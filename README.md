@@ -1,14 +1,15 @@
-# TEMPUS – Trianontól a jobbratolódásig (1920–1939)
+# TEMPUS – Közép-Dunántúl: a hamis kalauz
 
-Történelmi nyomozó kalandjáték 11. évfolyamosoknak, a TEMPUS-motorra építve (React + TypeScript + Vite, egyetlen HTML-fájlként is).
-Források: Történelem 11. tankönyv (Oktatási Hivatal, OH-TOR11TA) 15., 20–22. és 25. lecke; Bagyinszky Marianna érettségi tételvázlatai.
+Turisztikai nyomozós feladat 13. évfolyamos turisztikai technikus tanulóknak, a TEMPUS-motorra építve
+(React + TypeScript + Vite, egyetlen HTML-fájlként is). Egy tanórára (45 perc) méretezve.
+Forrás: „7. Közép-Dunántúl régió” tankönyvi fejezet (7.1–7.4. táblázat, keretes részek, a fejezet fotói).
 
-- 2 ügy (Talpra állás 1920–1931; Jobbratolódás 1931–1939), 6 helyszín, 18 tanú, 23 bizonyíték, 18 feladvány + 2 záró ügy (350 pont)
-- vaktérkép valós koordinátákkal; a trianoni határ a Natural Earth 1:10 m adatai alapján
-- **olvasássegítő (diszlexia)**: OpenDyslexic / Atkinson Hyperlegible Next / Lexend betűtípus (beépítve, offline), 3 betűméret,
-  tágabb térköz, krém/sárga/kék olvasóháttér, sorvezető, felolvasás (Web Speech API, magyar hang a készüléken)
+- 1 helyszín (székesfehérvári Tourinform-iroda) + korrektúraterem a záró ügyhöz; 3 szereplő, 10 bizonyíték
+- 6 feladvány + 1 záró ügy (130 pont): vaktérkép, **képfelismerés** (6 fotó), megyei besorolás, termékek párosítása,
+  rendezvénynaptár, képes feleletválasztás („királynék városa”), záró ügy: a kalauz hamis bejegyzése
+- vaktérkép a Natural Earth 1:10 m megye-, tó- és folyóadataiból (közkincs); a fotók a projektben vannak (Wikimedia Commons, szerzői jelöléssel)
 - teljesítési igazolás ellenőrző kóddal (képként menthető, bejelentkezés nélkül), újrakezdés gyakorlásként
-- diákváltozat tanári nézet és nyílt megoldókulcs nélkül
+- diákváltozat tanári nézet és nyílt megoldókulcs nélkül; olvasássegítő (betűtípus, méret, felolvasás)
 
 ```
 python3 scripts/content_src.py && node scripts/make_maps.mjs && python3 scripts/make_art.py

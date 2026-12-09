@@ -162,7 +162,7 @@ const setFinal = (s: SaveState, chapterId: string, pr: PuzzleProgress): SaveStat
 export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): SaveState {
   switch (a.type) {
     case 'SEE_BRIEFING':
-      return s.briefingSeen ? s : log({ ...s, briefingSeen: true }, 'Livia eligazítása: a trianoni–bethleni és a harmincas évekbeli rekordcsomag is hamis bejegyzést tartalmaz.', now);
+      return s.briefingSeen ? s : log({ ...s, briefingSeen: true }, 'Anna eligazítása: a nyomdába készülő Közép-Dunántúl kalauzban hibás adatok és egy hamis bejegyzés van.', now);
 
     case 'GO_SCENE': {
       const scene = sceneOf(c, a.sceneId);

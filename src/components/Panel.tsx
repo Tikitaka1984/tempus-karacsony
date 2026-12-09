@@ -46,7 +46,7 @@ function NextStep({ c, s, scene, setSel, dispatch }: Pick<Props, 'c' | 's' | 'sc
       ))}</div>
     </>);
   } else if (allSolved) {
-    body = <p>A helyszín minden feladványát megoldottad. Az időkapuval másik helyszínre léphetsz – a helyszín panelján találod.</p>;
+    body = <p>A helyszín minden feladványát megoldottad. A helyszín panelján átléphetsz a korrektúraterembe.</p>;
   } else {
     body = <p>Vizsgáld meg a helyszín többi elemét (a kép alatti gombsor), hogy megszerezd a feladványokhoz szükséges bizonyítékokat.</p>;
   }
@@ -154,7 +154,7 @@ export function Panel({ c, s, scene, sel, setSel, dispatch, onResults }: Props) 
       )}
       {nextScenes.length > 0 && (
         <>
-          <h3>Időkapu</h3>
+          <h3>Továbblépés</h3>
           <div className="gate">
             {nextScenes.map(x => (
               <button key={x.id} className="btn-secondary" onClick={() => { dispatch({ type: 'GO_SCENE', sceneId: x.id }); setSel(null); }} data-testid={`go-${x.id}`}>
@@ -168,7 +168,7 @@ export function Panel({ c, s, scene, sel, setSel, dispatch, onResults }: Props) 
         <p className="small muted gate-note">
           {otherGates.map(ch => (
             <button key={ch.id} className="btn-ghost link-btn" onClick={() => { dispatch({ type: 'GO_SCENE', sceneId: ch.startSceneId }); setSel(null); }} data-testid={`gate-${ch.id}`}>
-              Átlépés a másik időkapun: {ch.title}
+              Átlépés: {ch.title}
             </button>
           ))}
         </p>

@@ -1,6 +1,6 @@
 // TEMPUS – tartalmi és állapottípusok (GDD 1.1, 08. fejezet)
 
-export type BookId = 'OH11' | 'KOV';
+export type BookId = 'TK';
 
 export interface TextbookRef {
   book: BookId;
@@ -58,7 +58,7 @@ export interface Scene {
   chapterId: string;
   title: string;
   eraLabel: string;
-  /** Színvilág: 'talpra' | 'jobbra' | 'archive' – a CSS era-<érték> osztályt adja */
+  /** Színvilág: 'talpra' | 'jobbra' | 'archive' – a CSS era-<érték> osztályt adja (a TEMPUS-motor közös témái) */
   era: string;
   image: string;
   imageAlt: string;
@@ -75,6 +75,8 @@ export interface Scene {
 export interface Choice {
   id: string;
   text: string;
+  /** Fénykép a válaszhoz (képfelismerő feladatok); „assets/photos/…” alakú útvonal */
+  image?: string;
 }
 
 interface PuzzleBase {
@@ -187,7 +189,7 @@ export interface Chapter {
   gateText: string;
   /** a fejezet első jelenete (ide visz az időkapu) */
   startSceneId: string;
-  /** Fejezetpecsét felirata (pl. 1920, 1938) */
+  /** Fejezetpecsét felirata (pl. KDT) */
   seal: string;
   finalCase: FinalCase;
 }

@@ -33,7 +33,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export const refText = (r: TextbookRef) => r.book === 'KOV' ? `Érettségi követelmény: ${r.page}` : `Tk. ${r.page}.`;
+export const refText = (r: TextbookRef) => `Tk. 7. fejezet: ${r.page}`;
 
 export function Refs({ refs }: { refs?: TextbookRef[] }) {
   if (!refs?.length) return null;
