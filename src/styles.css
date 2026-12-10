@@ -482,7 +482,7 @@ button, select, a, label, .option { touch-action: manipulation; -webkit-tap-high
 .cert-form button { min-height: 44px; }
 .certificate { background: #f5ecd7; color: #2a1c0e; border: 3px double #8a6a3a; border-radius: 6px; padding: 22px; margin: 14px 0; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
 .certificate header { text-align: center; border-bottom: 1px solid #c9ad7c; padding-bottom: 10px; }
-.certificate h3 { margin: 4px 0; font-size: 1.6rem; letter-spacing: .06em; text-transform: uppercase; color: #2a1c0e; }
+.certificate h3 { margin: 4px 0; font-size: clamp(1.15rem, 5.4vw, 1.6rem); letter-spacing: .04em; text-transform: uppercase; color: #2a1c0e; overflow-wrap: anywhere; hyphens: auto; }
 .cert-kicker { margin: 0; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: #7a5a2a; }
 .cert-game { margin: 0; font-size: .95rem; }
 .cert-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin: 14px 0; }
@@ -652,8 +652,9 @@ body {
 .music-btn.icon-btn { padding: 0; font-size: 1.25rem; }
 .music-btn.on { background: rgba(217, 72, 60, 0.25); box-shadow: 0 0 0 2px rgba(242, 210, 106, 0.4); }
 
-/* Nyelvváltó (HU ⇄ EN) */
+/* Nyelvválasztó (HU / EN / DE / IT) */
 .lang-row { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
-.lang-btn { min-height: 44px; min-width: 44px; border: 1px solid #c8a24a; border-radius: 999px; padding: 6px 14px; color: var(--gold-2); font-weight: 700; }
-.lang-btn.icon-btn { padding: 0; font-size: 0.95rem; letter-spacing: 0.04em; }
-.lang-btn:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.lang-select select { min-height: 44px; min-width: 44px; border: 1px solid #c8a24a; border-radius: 999px; padding: 6px 30px 6px 14px; color: var(--gold-2); background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.lang-select select option { color: #2e2014; background: #f5ecd7; }
+.lang-select.compact select { padding: 4px 22px 4px 8px; font-size: 0.85rem; }
+.lang-select select:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }

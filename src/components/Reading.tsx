@@ -19,6 +19,8 @@ export function ReadingProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const SAMPLE = { hu: 'Árvíztűrő tükörfúrógép – karácsony', en: 'Silent night, holy night – 1818', de: 'Stille Nacht, heilige Nacht – 1818', it: 'Astro del ciel – Natale 1818' } as const;
+
 /** Felolvasó gomb egy szövegrész mellett (csak ha a felolvasás be van kapcsolva). */
 export function Speak({ text, label }: { text: string | string[]; label?: string }) {
   label = label ?? t('Felolvasás');
@@ -63,7 +65,7 @@ export function ReadingPanel() {
   const [voiceInfo, setVoiceInfo] = useState<string>('');
   useEffect(() => {
     if (!ttsSupported()) { setVoiceInfo(t('Ez a böngésző nem tud felolvasni.')); return; }
-    const check = () => setVoiceInfo(hungarianVoice() ? '' : getLang() === 'en' ? t('A készüléken nem találtunk angol hangot.') : t('A készüléken nem találtunk magyar hangot; a felolvasás idegen kiejtésű lehet. Telefonon a beállításokban letölthető a magyar hang.'));
+    const check = () => setVoiceInfo(hungarianVoice() ? '' : getLang() !== 'hu' ? t('A készüléken nem találtunk hangot a választott nyelvhez; a felolvasás idegen kiejtésű lehet.') : t('A készüléken nem találtunk magyar hangot; a felolvasás idegen kiejtésű lehet. Telefonon a beállításokban letölthető a magyar hang.'));
     check();
     speechSynthesis.addEventListener?.('voiceschanged', check);
     return () => speechSynthesis.removeEventListener?.('voiceschanged', check);
@@ -79,7 +81,7 @@ export function ReadingPanel() {
             <label key={f} className={`font-choice fc-${f}${prefs.font === f ? ' on' : ''}`}>
               <input type="radio" name="read-font" value={f} checked={prefs.font === f} onChange={() => set({ font: f })} />
               <span className="fc-name">{t(FONT_LABEL[f])}</span>
-              <span className="fc-sample" aria-hidden="true">{getLang() === 'en' ? 'Silent night, holy night – 1818' : 'Árvíztűrő tükörfúrógép – karácsony'}</span>
+              <span className="fc-sample" aria-hidden="true">{SAMPLE[getLang()]}</span>
             </label>
           ))}
         </div>

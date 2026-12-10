@@ -1,7 +1,7 @@
 import { STUDENT } from './engine/mode';
 import { useEffect, useRef, useState } from 'react';
-import { campaign as campaignHu, campaignEn, contentErrors } from './engine/content';
-import { getLang, setLang, t, type Lang } from './i18n';
+import { campaignFor, contentErrors } from './engine/content';
+import { LANGS, getLang, setLang, t, type Lang } from './i18n';
 import { isChapterDone, progress } from './engine/rules';
 import type { Hotspot } from './engine/types';
 import { useGame } from './state/useGame';
@@ -19,21 +19,22 @@ import { MusicButton, Snow, chime } from './components/Festive';
 
 type View = 'game' | 'results' | 'teacher';
 
-/** Nyelvváltó gomb (HU ⇄ EN). */
-function LangButton({ lang, onChange, compact = false }: { lang: Lang; onChange: (l: Lang) => void; compact?: boolean }) {
-  const next: Lang = lang === 'hu' ? 'en' : 'hu';
+/** Nyelvválasztó (HU / EN / DE / IT): natív lenyíló lista, telefonon is jól kezelhető. */
+function LangSelect({ lang, onChange, compact = false }: { lang: Lang; onChange: (l: Lang) => void; compact?: boolean }) {
   return (
-    <button type="button" className={`btn-ghost lang-btn${compact ? ' icon-btn' : ''}`} data-testid="lang-btn" lang={next}
-      onClick={() => onChange(next)} aria-label={next === 'en' ? 'Switch to English' : 'Váltás magyar nyelvre'} title={next === 'en' ? 'English' : 'Magyar'}>
-      <span aria-hidden="true">{compact ? next.toUpperCase() : next === 'en' ? '🇬🇧 English' : '🇭🇺 Magyar'}</span>
-    </button>
+    <label className={`lang-select${compact ? ' compact' : ''}`}>
+      <span className="sr-only">Nyelv / Language / Sprache / Lingua</span>
+      <select data-testid="lang-select" value={lang} onChange={e => onChange(e.target.value as Lang)} aria-label="Nyelv / Language / Sprache / Lingua">
+        {LANGS.map(l => <option key={l.code} value={l.code} lang={l.code}>{compact ? `${l.flag} ${l.code.toUpperCase()}` : `${l.flag} ${l.name}`}</option>)}
+      </select>
+    </label>
   );
 }
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(getLang);
   const changeLang = (l: Lang) => { setLang(l); setLangState(l); };
-  const c = lang === 'en' ? campaignEn : campaignHu;
+  const c = campaignFor(lang);
   const { state: s, dispatch, notice, dismissNotice, saveFailed } = useGame(c);
   const [view, setView] = useState<View>(() => (typeof location !== 'undefined' && location.hash === '#tanar' && !STUDENT ? 'teacher' : 'game'));
   const [sel, setSel] = useState<Selection>(null);
@@ -113,7 +114,7 @@ export default function App() {
         <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].image)})` }} />
         <Snow reduced={reduced} count={40} />
         <div className="briefing-card">
-          <div className="lang-row"><LangButton lang={lang} onChange={changeLang} /></div>
+          <div className="lang-row"><LangSelect lang={lang} onChange={changeLang} /></div>
           <p className="eyebrow">{t('TEMPUS • karácsonyi különkiadás • osztályfőnöki óra')}</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
@@ -170,7 +171,7 @@ export default function App() {
           <span className="bar"><span style={{ width: `${(pg.done / pg.total) * 100}%` }} /></span> {pg.done}/{pg.total}
         </span>
         {c.chapters.some(ch => isChapterDone(s, ch.id)) && <button className="btn-secondary small-btn" onClick={() => setView('results')}>{t('Eredménylap')}</button>}
-        <LangButton lang={lang} onChange={changeLang} compact />
+        <LangSelect lang={lang} onChange={changeLang} compact />
         <MusicButton compact />
         <button className="btn-ghost icon-btn aa-btn" onClick={() => setDrawer('reading')} aria-label={t('Olvasássegítő (diszlexia)')} title={t('Olvasássegítő')}><span aria-hidden="true">Aa</span></button>
         <button className="btn-ghost icon-btn" onClick={() => setDrawer('settings')} aria-label={t('Beállítások')}><IconGear /></button>

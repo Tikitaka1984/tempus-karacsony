@@ -1,4 +1,4 @@
-/** Angol felületi szövegek: kulcs a magyar eredeti. */
+/** Felületi szövegek (en); kulcs a magyar eredeti. Forrás: scripts/ui_en.py */
 export const EN: Record<string, string> = {
   "Új bizonyíték: {t}": "New evidence: {t}",
   "TEMPUS • karácsonyi különkiadás • osztályfőnöki óra": "TEMPUS • Christmas special • form-tutor lesson",
@@ -27,7 +27,6 @@ export const EN: Record<string, string> = {
   "Állj": "Stop",
   "Felolvas": "Read",
   "Ez a böngésző nem tud felolvasni.": "This browser cannot read text aloud.",
-  "A készüléken nem találtunk angol hangot.": "No English voice was found on this device; reading aloud may use a different accent.",
   "A készüléken nem találtunk magyar hangot; a felolvasás idegen kiejtésű lehet. Telefonon a beállításokban letölthető a magyar hang.": "No Hungarian voice was found on this device.",
   "Diszlexiabarát beállítások. A változás azonnal látszik, és a böngésző megjegyzi.": "Dyslexia-friendly settings. Changes apply immediately and your browser remembers them.",
   "Betűtípus": "Font",
@@ -202,5 +201,24 @@ export const EN: Record<string, string> = {
   "Halványsárga": "Pale yellow",
   "Halványkék": "Pale blue",
   "A mentés sérült volt, ezért új játék indult.": "The save was damaged, so a new game was started.",
-  "A mentés a játék egy korábbi verziójából származik, ezért új játék indult.": "The save came from an earlier version of the game, so a new game was started."
+  "A mentés a játék egy korábbi verziójából származik, ezért új játék indult.": "The save came from an earlier version of the game, so a new game was started.",
+  "A készüléken nem találtunk hangot a választott nyelvhez; a felolvasás idegen kiejtésű lehet.": "No voice for the selected language was found on this device; reading aloud may use a different accent.",
+  "nincs kész": "not done",
+  "TELJESÍTÉSI IGAZOLÁS": "CERTIFICATE OF COMPLETION",
+  "Név": "Name",
+  "Dátum": "Date",
+  "Állapot": "Status",
+  "az ügy lezárva": "case closed",
+  "részeredmény": "partial result",
+  "pont": "points",
+  "Megoldva": "Solved",
+  "segítség": "hints",
+  "hibás próba": "wrong attempts",
+  "perc": "min",
+  "Ellenőrző kód:": "Verification code (ellenőrző kód):",
+  "Feladat": "Task",
+  "Tipp": "Hints",
+  "Hibás": "Wrong",
+  "Ellenőrzés: tanári nézet → „Teljesítési igazolás ellenőrzése” (név + kód).": "Teacher check: tanári nézet → „Teljesítési igazolás ellenőrzése” (name + code).",
+  "TEMPUS • Karácsonyi különkiadás": "TEMPUS • Christmas special"
 };

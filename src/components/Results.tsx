@@ -4,10 +4,8 @@ import { t } from '../i18n';
 import { RestartBox } from './ui';
 import type { Campaign, PuzzleProgress, SaveState } from '../engine/types';
 import { FINAL_MAX, PUZZLE_MAX, assess, puzzlesOfChapter, durations, finalScore, puzzleScore, totalMinutes, wrongOf } from '../engine/rules';
-import { campaign as campaignHu, campaignEn } from '../engine/content';
-import { getLang } from '../i18n';
-/** Az igazolás nyelve a választott felületi nyelv; angolul a fejlécek magyar megfelelője is szerepel, hogy a tanár is olvashassa. */
-const L = (hu: string, en: string) => (getLang() === 'en' ? en : hu);
+import { campaignFor } from '../engine/content';
+import { getLang, locale } from '../i18n';
 import { makeCode, today } from '../engine/certificate';
 
 export function buildExport(c: Campaign, s: SaveState) {
@@ -85,11 +83,11 @@ function saveStudent(st: Student) {
 }
 
 type Row = { id: string; title: string; status: string; points: number; max: number; hints: number; wrong: number };
-const statusHu = (pr: PuzzleProgress) => (pr.stage === 'done' ? L('megoldva', 'solved') : pr.decisionAttempts || pr.evidenceAttempts || pr.hintsUsed ? L('folyamatban', 'in progress') : L('nincs kész', 'not done'));
+const statusHu = (pr: PuzzleProgress) => (pr.stage === 'done' ? t('megoldva') : pr.decisionAttempts || pr.evidenceAttempts || pr.hintsUsed ? t('folyamatban') : t('nincs kész'));
 
 /** Az igazolás adatai a választott nyelven; az ellenőrző kód nyelvtől független. */
 export function certificateOf(s: SaveState, name: string) {
-  const c = getLang() === 'en' ? campaignEn : campaignHu;
+  const c = campaignFor(getLang());
   const a = assess(c, s);
   const rows: Row[] = [];
   for (const ch of c.chapters) {
@@ -105,7 +103,7 @@ export function certificateOf(s: SaveState, name: string) {
   return { a, rows, date, code, finished: s.finished, title: `${c.title} – ${c.subtitle}`, version: c.version, chapters: a.chapters.map(x => ({ title: x.chapter.title, score: x.score, max: x.max, done: x.done })) };
 }
 
-const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'hu-HU', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 /** PNG-kép az igazolásról (vászonra rajzolva, külső könyvtár nélkül). */
 function certificateCanvas(st: Student, cert: ReturnType<typeof certificateOf>, minutes: number): HTMLCanvasElement {
@@ -118,23 +116,23 @@ function certificateCanvas(st: Student, cert: ReturnType<typeof certificateOf>, 
   g.strokeStyle = '#8a6a3a'; g.lineWidth = 4; g.strokeRect(16, 16, W - 32, H - 32);
   g.fillStyle = '#2a1c0e';
   const txt = (s: string, x: number, y: number, font: string, align: CanvasTextAlign = 'left') => { g.font = font; g.textAlign = align; g.fillText(s, x, y); };
-  txt(L('TELJESÍTÉSI IGAZOLÁS', 'CERTIFICATE OF COMPLETION'), W / 2, 70, 'bold 34px Georgia, serif', 'center');
+  txt(t('TELJESÍTÉSI IGAZOLÁS'), W / 2, 70, 'bold 34px Georgia, serif', 'center');
   txt(`${cert.title} (${cert.version})`, W / 2, 104, '18px Georgia, serif', 'center');
-  txt(`${L('Név', 'Name')}: ${st.name}`, 50, 160, 'bold 24px Georgia, serif');
-  txt(`${L('Osztály', 'Class')}: ${st.klass || '–'}`, 50, 194, '20px Georgia, serif');
-  txt(`${L('Dátum', 'Date')}: ${fmtDate(cert.date)}`, 50, 226, '20px Georgia, serif');
-  txt(`${L('Állapot', 'Status')}: ${cert.finished ? L('az ügy lezárva', 'case closed') : L('részeredmény', 'partial result')}`, 50, 258, '20px Georgia, serif');
-  txt(`${cert.a.score} / ${cert.a.max} ${L('pont', 'points')}`, W - 50, 166, 'bold 40px Georgia, serif', 'right');
-  txt(`${L('Megoldva', 'Solved')}: ${cert.a.solvedCount} / ${cert.a.total} • ${L('segítség', 'hints')}: ${cert.a.totalHints} • ${L('hibás próba', 'wrong attempts')}: ${cert.a.wrongAttempts}`, W - 50, 200, '18px Georgia, serif', 'right');
-  txt(`${L('Játékidő', 'Playing time')}: ${minutes} ${L('perc', 'min')}`, W - 50, 228, '18px Georgia, serif', 'right');
+  txt(`${t('Név')}: ${st.name}`, 50, 160, 'bold 24px Georgia, serif');
+  txt(`${t('Osztály')}: ${st.klass || '–'}`, 50, 194, '20px Georgia, serif');
+  txt(`${t('Dátum')}: ${fmtDate(cert.date)}`, 50, 226, '20px Georgia, serif');
+  txt(`${t('Állapot')}: ${cert.finished ? t('az ügy lezárva') : t('részeredmény')}`, 50, 258, '20px Georgia, serif');
+  txt(`${cert.a.score} / ${cert.a.max} ${t('pont')}`, W - 50, 166, 'bold 40px Georgia, serif', 'right');
+  txt(`${t('Megoldva')}: ${cert.a.solvedCount} / ${cert.a.total} • ${t('segítség')}: ${cert.a.totalHints} • ${t('hibás próba')}: ${cert.a.wrongAttempts}`, W - 50, 200, '18px Georgia, serif', 'right');
+  txt(`${t('Játékidő')}: ${minutes} ${t('perc')}`, W - 50, 228, '18px Georgia, serif', 'right');
   g.fillStyle = '#2a1c0e'; g.fillRect(50, 280, W - 100, 64);
   g.fillStyle = '#f5ecd7';
-  txt(L('Ellenőrző kód:', 'Verification code (ellenőrző kód):'), 74, 321, '20px Georgia, serif');
+  txt(t('Ellenőrző kód:'), 74, 321, '20px Georgia, serif');
   txt(cert.code, W - 74, 324, 'bold 32px "Courier New", monospace', 'right');
   g.fillStyle = '#2a1c0e';
   let y = 390;
   const head = (s: string, x: number, a: CanvasTextAlign = 'left') => txt(s, x, y, 'bold 17px Georgia, serif', a);
-  head(L('Feladat', 'Task'), 50); head(L('Állapot', 'Status'), 640); head(L('Pont', 'Points'), 790, 'right'); head(L('Tipp', 'Hints'), 860, 'right'); head(L('Hibás', 'Wrong'), 950, 'right');
+  head(t('Feladat'), 50); head(t('Állapot'), 640); head(t('Pont'), 790, 'right'); head(t('Tipp'), 860, 'right'); head(t('Hibás'), 950, 'right');
   g.fillRect(50, y + 8, W - 100, 1.5);
   for (const r of cert.rows) {
     y += rowH;
@@ -142,7 +140,7 @@ function certificateCanvas(st: Student, cert: ReturnType<typeof certificateOf>, 
     txt(`${r.id} • ${r.title}`.slice(0, 64), 50, y, f);
     txt(r.status, 640, y, f); txt(`${r.points}/${r.max}`, 790, y, f, 'right'); txt(String(r.hints), 860, y, f, 'right'); txt(String(r.wrong), 950, y, f, 'right');
   }
-  txt(L('Ellenőrzés: tanári nézet → „Teljesítési igazolás ellenőrzése” (név + kód).', 'Teacher check: tanári nézet → „Teljesítési igazolás ellenőrzése” (name + code).'), W / 2, H - 40, 'italic 15px Georgia, serif', 'center');
+  txt(t('Ellenőrzés: tanári nézet → „Teljesítési igazolás ellenőrzése” (név + kód).'), W / 2, H - 40, 'italic 15px Georgia, serif', 'center');
   return cv;
 }
 const certificatePng = (st: Student, cert: ReturnType<typeof certificateOf>, minutes: number): Promise<Blob> =>
@@ -167,29 +165,29 @@ function Certificate({ s }: { s: SaveState }) {
       {!ready && <p className="small muted">{t('Az igazolás a név megadása után jelenik meg.')}</p>}
       {cert && (
         <>
-          <article className="certificate" data-testid="certificate" lang={getLang() === 'en' ? 'en' : 'hu'}>
+          <article className="certificate" data-testid="certificate" lang={getLang()}>
             <header>
-              <p className="cert-kicker">{L('TEMPUS • Karácsonyi különkiadás', 'TEMPUS • Christmas special')}</p>
-              <h3>{L('Teljesítési igazolás', 'Certificate of completion')}</h3>
+              <p className="cert-kicker">{t('TEMPUS • Karácsonyi különkiadás')}</p>
+              <h3>{t('Teljesítési igazolás')}</h3>
               <p className="cert-game">{cert.title} ({cert.version})</p>
             </header>
             <div className="cert-top">
               <dl>
-                <div><dt>{L('Név', 'Name')}</dt><dd data-testid="cert-name">{st.name.trim()}</dd></div>
-                <div><dt>{L('Osztály', 'Class')}</dt><dd>{st.klass.trim() || '–'}</dd></div>
-                <div><dt>{L('Dátum', 'Date')}</dt><dd>{fmtDate(cert.date)}</dd></div>
-                <div><dt>{L('Állapot', 'Status')}</dt><dd>{s.finished ? L('az ügy lezárva', 'case closed') : L('részeredmény', 'partial result')}</dd></div>
+                <div><dt>{t('Név')}</dt><dd data-testid="cert-name">{st.name.trim()}</dd></div>
+                <div><dt>{t('Osztály')}</dt><dd>{st.klass.trim() || '–'}</dd></div>
+                <div><dt>{t('Dátum')}</dt><dd>{fmtDate(cert.date)}</dd></div>
+                <div><dt>{t('Állapot')}</dt><dd>{s.finished ? t('az ügy lezárva') : t('részeredmény')}</dd></div>
               </dl>
-              <div className="cert-score"><strong>{cert.a.score}</strong> / {cert.a.max} {L('pont', 'points')}
-                <span>{L('megoldva', 'solved')} {cert.a.solvedCount} / {cert.a.total} • {L('segítség', 'hints')} {cert.a.totalHints} • {L('hibás próba', 'wrong attempts')} {cert.a.wrongAttempts} • {minutes} {L('perc', 'min')}</span>
+              <div className="cert-score"><strong>{cert.a.score}</strong> / {cert.a.max} {t('pont')}
+                <span>{t('megoldva')} {cert.a.solvedCount} / {cert.a.total} • {t('segítség')} {cert.a.totalHints} • {t('hibás próba')} {cert.a.wrongAttempts} • {minutes} {t('perc')}</span>
               </div>
             </div>
-            <p className="cert-code">{L('Ellenőrző kód:', 'Verification code:')} <code data-testid="cert-code">{cert.code}</code></p>
+            <p className="cert-code">{t('Ellenőrző kód:')} <code data-testid="cert-code">{cert.code}</code></p>
             <table className="cert-table">
-              <thead><tr><th scope="col">{L('Feladat', 'Task')}</th><th scope="col">{L('Állapot', 'Status')}</th><th scope="col">{L('Pont', 'Points')}</th><th scope="col">{L('Tipp', 'Hints')}</th><th scope="col">{L('Hibás', 'Wrong')}</th></tr></thead>
+              <thead><tr><th scope="col">{t('Feladat')}</th><th scope="col">{t('Állapot')}</th><th scope="col">{t('Pont')}</th><th scope="col">{t('Tipp')}</th><th scope="col">{t('Hibás')}</th></tr></thead>
               <tbody>{cert.rows.map(r => <tr key={r.id}><td>{r.id} • {r.title}</td><td>{r.status}</td><td>{r.points}/{r.max}</td><td>{r.hints}</td><td>{r.wrong}</td></tr>)}</tbody>
             </table>
-            <p className="cert-foot">{L('Ellenőrzés: tanári nézet → „Teljesítési igazolás ellenőrzése” (név + kód).', 'Teacher check: tanári nézet → „Teljesítési igazolás ellenőrzése” (name + code).')}</p>
+            <p className="cert-foot">{t('Ellenőrzés: tanári nézet → „Teljesítési igazolás ellenőrzése” (név + kód).')}</p>
           </article>
           <div className="row">
             <button className="btn-primary" onClick={() => {

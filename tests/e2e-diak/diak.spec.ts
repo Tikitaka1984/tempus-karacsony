@@ -21,7 +21,11 @@ test('diákváltozat: tanári felület és megoldókulcs nélkül', async ({ pag
     'as the company itself acknowledges',                               // angol záró magyarázat
     'The labels for the Advent wreath and the truce were not needed',   // angol K2 magyarázat
     'The distractor points: Paris (2)',                                 // angol K3 magyarázat
-    'with Haddon Sundblom’s paintings, only standardised'])             // angol kijavított bejegyzés
+    'with Haddon Sundblom’s paintings, only standardised',
+    'das räumt das Unternehmen selbst ein',                             // német záró magyarázat
+    'Die Ablenkungspunkte: Paris (2)',                                  // német K3 magyarázat
+    'come riconosce l’azienda stessa',                                  // olasz záró magyarázat
+    'I punti di disturbo: Parigi (2)'])                                 // olasz K3 magyarázat             // angol kijavított bejegyzés
     expect(src, leak).not.toContain(leak);
 });
 
@@ -29,7 +33,7 @@ test('diákváltozat angolul: nyelvváltó működik, megoldás továbbra sincs'
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByTestId('lang-btn').click();
+  await page.getByTestId('lang-select').selectOption('en');
   await expect(page.getByRole('button', { name: /^The Mixed-up Exhibition/ })).toBeVisible();
   await expect(page.getByText('Tanári nézet')).toHaveCount(0);
 });

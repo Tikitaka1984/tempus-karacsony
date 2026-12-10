@@ -5,7 +5,7 @@ process.env.TEMPUS_DIAK = '1';
 // a tests/e2e-diak a diákváltozat saját ellenőrzései.
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['e2e/playthrough.spec.ts', 'e2e/english.spec.ts', 'e2e-diak/*.spec.ts'],
+  testMatch: ['e2e/playthrough.spec.ts', 'e2e/languages.spec.ts', 'e2e-diak/*.spec.ts'],
   grepInvert: /tanári nézet/,
   timeout: 90_000,
   workers: 1,

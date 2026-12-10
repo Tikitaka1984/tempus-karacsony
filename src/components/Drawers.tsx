@@ -1,5 +1,5 @@
 import { ReadingPanel } from './Reading';
-import { getLang, t } from '../i18n';
+import { locale, t } from '../i18n';
 import { STUDENT } from '../engine/mode';
 import { useState } from 'react';
 import type { Campaign, SaveState } from '../engine/types';
@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void; onTeacher: () => void; onTravel: () => void;
 }
 
-const time = (at: number) => new Date(at).toLocaleTimeString(getLang() === 'en' ? 'en-GB' : 'hu-HU', { hour: '2-digit', minute: '2-digit' });
+const time = (at: number) => new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export function Drawer({ kind, c, s, dispatch, onClose, onTeacher, onTravel }: Props) {
   const [confirmRestart, setConfirmRestart] = useState(false);

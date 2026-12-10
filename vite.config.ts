@@ -14,7 +14,7 @@ function sealedContent(): Plugin {
       const file = id.split('?')[0];
       if (!/content[\\/](karacsony)[\\/][^\\/]+\.json$/.test(file)) return null;
       const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-      return JSON.stringify(/\.en\.json$/.test(file) ? sealOverlay(data) : sealPack(data));
+      return JSON.stringify(/\.(en|de|it)\.json$/.test(file) ? sealOverlay(data) : sealPack(data));
     }
   };
 }

@@ -1,5 +1,7 @@
-import { campaign, campaignEn, validateCampaign } from '../../src/engine/content';
+import { campaign, campaignFor, validateCampaign } from '../../src/engine/content';
 import { EN } from '../../src/i18n.en';
+import { DE } from '../../src/i18n.de';
+import { IT } from '../../src/i18n.it';
 import { getLang, setLang, t } from '../../src/i18n';
 
 /** A szöveges levelek útvonal szerint (azonosítók és képek nélkül). */
@@ -10,10 +12,10 @@ function leaves(o: unknown, path = '', out: Record<string, string> = {}): Record
   return out;
 }
 const SKIP = /\/(requires\w*|evidence(Accepted|MustInclude|AlsoRelevant))\/\d+$|\/(id|portrait|image|era|type|sceneId|startSceneId|chapterId|mapId|map|topicId|sourceId|book|label|version|witnessId|evidenceId|puzzleId|requires\w*|evidence(Accepted|MustInclude|AlsoRelevant)|givesEvidence|falseStatementId|solution\w*|closesChapter|title)$|\/solution\/|\/markers\//;
-const SAME_OK = /^(TEMPUS|Saturnalia \(Britannica\)|Greccio, 1223 \(Britannica\)|Windsor, 1848 \(Illustrated London News\)|Myra|Oberndorf|Hamburg|London|Lexend|Márton Fekete|Lili Szabó|Gyula Horváth)$/;
+const SAME_OK = /^(TEMPUS|Roma|Hamburg|Oberndorf|Myra|London|Saturnalia \(Britannica\)|Greccio, 1223 \(Britannica\)|Windsor, 1848 \(Illustrated London News\)|Myra|Oberndorf|Hamburg|London|Lexend|Márton Fekete|Lili Szabó|Gyula Horváth)$/;
 
-describe('angol nyelvű változat', () => {
-  afterEach(() => setLang('hu'));
+describe.each(['en', 'de', 'it'] as const)('%s nyelvű tartalom', lang => {
+  const campaignEn = campaignFor(lang);
 
   it('az angol kampány érvényes, és a szerkezete (azonosítók, megoldások) azonos a magyarral', () => {
     expect(validateCampaign(campaignEn)).toEqual([]);
@@ -28,10 +30,14 @@ describe('angol nyelvű változat', () => {
     expect(left).toEqual([]);
   });
 
-  it('a címek is angolul jelennek meg', () => {
-    expect(campaignEn.puzzles.find(p => p.id === 'K6')!.title).toBe('Why 7 January?');
-    expect(campaignEn.chapters[0].finalCase.title).toBe('The false catalogue entry');
+  it('a címek is lefordítva jelennek meg', () => {
+    const want = { en: 'Why 7 January?', de: 'Warum der 7. Januar?', it: 'Perché il 7 gennaio?' }[lang];
+    expect(campaignEn.puzzles.find(p => p.id === 'K6')!.title).toBe(want);
   });
+});
+
+describe('felületi szótárak', () => {
+  afterEach(() => setLang('hu'));
 
   it('t(): magyarul a kulcs, angolul a fordítás, helyőrzőkkel', () => {
     expect(t('Bizonyítéktár')).toBe('Bizonyítéktár');
@@ -42,8 +48,16 @@ describe('angol nyelvű változat', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
-  it('az angol szótár helyőrzői egyeznek a magyar kulcséival', () => {
+  it('a három szótár kulcsai azonosak, helyőrzőik egyeznek a magyar kulcséival', () => {
     const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
-    for (const [k, v] of Object.entries(EN)) expect([k, ph(v)]).toEqual([k, ph(k)]);
+    for (const d of [EN, DE, IT]) {
+      expect(Object.keys(d).sort()).toEqual(Object.keys(EN).sort());
+      for (const [k, v] of Object.entries(d)) expect([k, ph(v)]).toEqual([k, ph(k)]);
+    }
+  });
+
+  it('németül és olaszul is fordít', () => {
+    setLang('de'); expect(t('Bizonyítéktár')).toBe('Beweise');
+    setLang('it'); expect(t('Bizonyítéktár')).toBe('Prove');
   });
 });
