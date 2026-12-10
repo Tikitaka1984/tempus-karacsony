@@ -1,10 +1,35 @@
 // ContentLoader – a fejezetenkénti tartalomcsomagok összefűzése és ellenőrzése.
 import meta from '../../content/campaign.json';
 import karacsony from '../../content/karacsony/karacsony.json';
+import metaEn from '../../content/campaign.en.json';
+import karacsonyEn from '../../content/karacsony/karacsony.en.json';
 import type { Campaign, Chapter, Evidence, Puzzle, Scene, Witness } from './types';
 import { isSealed } from './secure';
 
 interface ChapterPack { chapter: Chapter; scenes: Scene[]; witnesses: Witness[]; evidence: Evidence[]; puzzles: Puzzle[] }
+
+/** Fordítási réteg ráhúzása: azonosítós tömböknél id szerint, szövegnél csere. */
+export function overlay<T>(base: T, over: unknown): T {
+  if (over === undefined || over === null) return base;
+  if (Array.isArray(base)) {
+    if (Array.isArray(over)) return over as T;
+    if (typeof over === 'object' && base.every(x => x && typeof x === 'object' && 'id' in x)) {
+      const o = over as Record<string, unknown>;
+      return base.map(el => {
+        const v = o[(el as { id: string }).id];
+        if (v === undefined) return el;
+        return typeof v === 'string' ? { ...el, text: v } : overlay(el, v);
+      }) as T;
+    }
+    return base;
+  }
+  if (base && typeof base === 'object' && typeof over === 'object') {
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(over as Record<string, unknown>)) if (k in out) out[k] = overlay(out[k], v);
+    return out as T;
+  }
+  return (typeof base === 'string' && typeof over === 'string' ? over : base) as T;
+}
 
 export function assemble(m: typeof meta, packs: ChapterPack[]): Campaign {
   return {
@@ -103,3 +128,5 @@ export function validateCampaign(c: Campaign): string[] {
 
 export const campaign = assemble(meta, [karacsony as unknown as ChapterPack]);
 export const contentErrors = validateCampaign(campaign);
+/** Angol nyelvű változat: ugyanaz a tartalom az .en.json rétegekkel. */
+export const campaignEn = assemble(overlay(meta, metaEn), [overlay(karacsony as unknown as ChapterPack, karacsonyEn)]);

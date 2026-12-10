@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import fs from 'node:fs';
-import { sealPack } from './src/engine/secure';
+import { sealOverlay, sealPack } from './src/engine/secure';
 
 // Diákváltozat: a fejezetfájlokat betöltéskor lepecsételjük (megoldás, elfogadott bizonyítékok,
 // hamis bejegyzés → ujjlenyomat; magyarázat → kódolt szöveg). A forrásfájlok nem változnak.
@@ -13,7 +13,8 @@ function sealedContent(): Plugin {
     load(id) {
       const file = id.split('?')[0];
       if (!/content[\\/](karacsony)[\\/][^\\/]+\.json$/.test(file)) return null;
-      return JSON.stringify(sealPack(JSON.parse(fs.readFileSync(file, 'utf8'))));
+      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return JSON.stringify(/\.en\.json$/.test(file) ? sealOverlay(data) : sealPack(data));
     }
   };
 }

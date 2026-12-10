@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { t } from '../i18n';
 import { chime, isPlaying, musicPref, startMusic, stopMusic } from '../music';
 
 /** Hóesés a háttérben: díszítő réteg, nem kattintható; mozgáscsökkentésnél nem jelenik meg. */
@@ -28,13 +29,13 @@ export function MusicButton({ compact = false }: { compact?: boolean }) {
     if (!ok) { setUnsupported(true); return; }
     setOn(true); musicPref.set(true);
   };
-  const label = on ? 'Karácsonyi zene kikapcsolása' : 'Karácsonyi zene bekapcsolása';
+  const label = on ? t('Karácsonyi zene kikapcsolása') : t('Karácsonyi zene bekapcsolása');
   return (
     <>
       <button type="button" className={`btn-ghost music-btn${compact ? ' icon-btn' : ''}${on ? ' on' : ''}`} onClick={toggle} aria-pressed={on} aria-label={label} title={label} data-testid="music-btn">
-        <span aria-hidden="true">{on ? '♫' : '♪'}</span>{!compact && <span>{on ? ' Zene: be' : ' Zene: ki'}</span>}
+        <span aria-hidden="true">{on ? '♫' : '♪'}</span>{!compact && <span>{on ? t(' Zene: be') : t(' Zene: ki')}</span>}
       </button>
-      {unsupported && <span className="small muted" role="status">Ezen az eszközön a zene nem játszható le.</span>}
+      {unsupported && <span className="small muted" role="status">{t('Ezen az eszközön a zene nem játszható le.')}</span>}
     </>
   );
 }

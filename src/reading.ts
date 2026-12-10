@@ -60,9 +60,12 @@ export function applyPrefs(p: ReadPrefs) {
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 
 /** Van-e magyar hang a készüléken? (Néhány böngésző csak késve tölti be a hangokat.) */
+import { getLang } from './i18n';
+/** A felolvasás hangja a választott nyelvhez (a függvény neve a korábbi, csak magyar változatból maradt). */
 export function hungarianVoice(): SpeechSynthesisVoice | null {
   if (!ttsSupported()) return null;
-  return speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('hu')) ?? null;
+  const pre = getLang() === 'en' ? 'en' : 'hu';
+  return speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith(pre)) ?? null;
 }
 
 let current: SpeechSynthesisUtterance | null = null;
@@ -71,7 +74,7 @@ export function speak(text: string, onEnd?: () => void) {
   if (!ttsSupported()) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'hu-HU';
+  u.lang = getLang() === 'en' ? 'en-GB' : 'hu-HU';
   const v = hungarianVoice();
   if (v) u.voice = v;
   u.rate = 0.92;

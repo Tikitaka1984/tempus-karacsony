@@ -1,6 +1,7 @@
 import { STUDENT } from './engine/mode';
 import { useEffect, useRef, useState } from 'react';
-import { campaign as c, contentErrors } from './engine/content';
+import { campaign as campaignHu, campaignEn, contentErrors } from './engine/content';
+import { getLang, setLang, t, type Lang } from './i18n';
 import { isChapterDone, progress } from './engine/rules';
 import type { Hotspot } from './engine/types';
 import { useGame } from './state/useGame';
@@ -18,7 +19,21 @@ import { MusicButton, Snow, chime } from './components/Festive';
 
 type View = 'game' | 'results' | 'teacher';
 
+/** Nyelvváltó gomb (HU ⇄ EN). */
+function LangButton({ lang, onChange, compact = false }: { lang: Lang; onChange: (l: Lang) => void; compact?: boolean }) {
+  const next: Lang = lang === 'hu' ? 'en' : 'hu';
+  return (
+    <button type="button" className={`btn-ghost lang-btn${compact ? ' icon-btn' : ''}`} data-testid="lang-btn" lang={next}
+      onClick={() => onChange(next)} aria-label={next === 'en' ? 'Switch to English' : 'Váltás magyar nyelvre'} title={next === 'en' ? 'English' : 'Magyar'}>
+      <span aria-hidden="true">{compact ? next.toUpperCase() : next === 'en' ? '🇬🇧 English' : '🇭🇺 Magyar'}</span>
+    </button>
+  );
+}
+
 export default function App() {
+  const [lang, setLangState] = useState<Lang>(getLang);
+  const changeLang = (l: Lang) => { setLang(l); setLangState(l); };
+  const c = lang === 'en' ? campaignEn : campaignHu;
   const { state: s, dispatch, notice, dismissNotice, saveFailed } = useGame(c);
   const [view, setView] = useState<View>(() => (typeof location !== 'undefined' && location.hash === '#tanar' && !STUDENT ? 'teacher' : 'game'));
   const [sel, setSel] = useState<Selection>(null);
@@ -32,15 +47,15 @@ export default function App() {
   useEffect(() => {
     if (s.evidenceIds.length > evCount.current) {
       const last = c.evidence.find(e => e.id === s.evidenceIds[s.evidenceIds.length - 1]);
-      if (last) setToast(`Új bizonyíték: ${last.title}`);
+      if (last) setToast(t('Új bizonyíték: {t}', { t: last.title }));
     }
     evCount.current = s.evidenceIds.length;
   }, [s.evidenceIds]);
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(tm);
   }, [toast]);
 
   useEffect(() => { setSel(null); }, [s.currentSceneId]);
@@ -95,28 +110,29 @@ export default function App() {
   if (!s.briefingSeen) {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
-        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/kiallitas.svg')})` }} />
+        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].image)})` }} />
         <Snow reduced={reduced} count={40} />
         <div className="briefing-card">
-          <p className="eyebrow">TEMPUS • karácsonyi különkiadás • osztályfőnöki óra</p>
+          <div className="lang-row"><LangButton lang={lang} onChange={changeLang} /></div>
+          <p className="eyebrow">{t('TEMPUS • karácsonyi különkiadás • osztályfőnöki óra')}</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
-          <div className="music-row"><MusicButton /><span className="small muted">Halk zenedoboz-zene: „Csendes éj” és „Jingle Bells”</span></div>
+          <div className="music-row"><MusicButton /><span className="small muted">{t('Halk zenedoboz-zene: „Csendes éj” és „Jingle Bells”')}</span></div>
           <Meander />
-          {notice && <p className="warn-box" role="status">{notice} <button className="btn-ghost" onClick={dismissNotice}>Rendben</button></p>}
+          {notice && <p className="warn-box" role="status">{t(notice)} <button className="btn-ghost" onClick={dismissNotice}>{t('Rendben')}</button></p>}
           <div className="speaker">
-            <img src={asset(c.briefing.portrait)} alt={`${c.briefing.speaker.split(',')[0]} portréja`} width={112} height={112} />
+            <img src={asset(c.briefing.portrait)} alt={t('{name} portréja', { name: c.briefing.speaker.split(',')[0] })} width={112} height={112} />
             <div>
               <h2>{c.briefing.speaker.split(',')[0]}</h2>
               <p className="muted small">{c.briefing.speaker.split(',').slice(1).join(',').trim()}</p>
             </div>
           </div>
           <button type="button" className="btn-secondary reading-cta" onClick={() => setDrawer('reading')}>
-            <span className="aa" aria-hidden="true">Aa</span> Olvasássegítő (diszlexia): betűtípus, méret, háttér, felolvasás
+            <span className="aa" aria-hidden="true">Aa</span> {t('Olvasássegítő (diszlexia): betűtípus, méret, háttér, felolvasás')}
           </button>
           <div className="bubbles">{c.briefing.lines.map((l, i) => <p key={i} className="bubble">{l}</p>)}</div>
-          <Speak text={c.briefing.lines} label="Az eligazítás felolvasása" />
-          <h2 className="gate-title">Indulás</h2>
+          <Speak text={c.briefing.lines} label={t('Az eligazítás felolvasása')} />
+          <h2 className="gate-title">{t('Indulás')}</h2>
           <div className="gates">
             {c.chapters.map(ch => (
               <button key={ch.id} className={`gate-card gate-${ch.id}`} onClick={() => { dispatch({ type: 'SEE_BRIEFING' }); dispatch({ type: 'GO_SCENE', sceneId: ch.startSceneId }); }}>
@@ -128,7 +144,7 @@ export default function App() {
           </div>
           {!STUDENT && <p className="small muted"><a href="#tanar">Tanári nézet (megoldókulcs)</a></p>}
         </div>
-        {drawer === 'reading' && <Modal title="Olvasássegítő" onClose={() => setDrawer(null)}><ReadingPanel /></Modal>}
+        {drawer === 'reading' && <Modal title={t('Olvasássegítő')} onClose={() => setDrawer(null)}><ReadingPanel /></Modal>}
       </main>
     );
   }
@@ -146,41 +162,42 @@ export default function App() {
 
   return (
     <div className={`app era-${scene.era}${reduced ? ' reduced' : ''}`}>
-      <a className="skip" href="#panel">Ugrás a vizsgálati panelre</a>
+      <a className="skip" href="#panel">{t('Ugrás a vizsgálati panelre')}</a>
       <header className="topbar">
         <span className="brand"><span className="brand-mark" aria-hidden="true" />TEMPUS</span>
         <span className="where"><strong>{scene.title}</strong> <span className="muted">{scene.eraLabel}</span></span>
-        <span className="progress" aria-label={`Haladás: ${pg.done} / ${pg.total} feladat`}>
+        <span className="progress" aria-label={t('Haladás: {a} / {b} feladat', { a: pg.done, b: pg.total })}>
           <span className="bar"><span style={{ width: `${(pg.done / pg.total) * 100}%` }} /></span> {pg.done}/{pg.total}
         </span>
-        {c.chapters.some(ch => isChapterDone(s, ch.id)) && <button className="btn-secondary small-btn" onClick={() => setView('results')}>Eredménylap</button>}
+        {c.chapters.some(ch => isChapterDone(s, ch.id)) && <button className="btn-secondary small-btn" onClick={() => setView('results')}>{t('Eredménylap')}</button>}
+        <LangButton lang={lang} onChange={changeLang} compact />
         <MusicButton compact />
-        <button className="btn-ghost icon-btn aa-btn" onClick={() => setDrawer('reading')} aria-label="Olvasássegítő (diszlexia)" title="Olvasássegítő"><span aria-hidden="true">Aa</span></button>
-        <button className="btn-ghost icon-btn" onClick={() => setDrawer('settings')} aria-label="Beállítások"><IconGear /></button>
+        <button className="btn-ghost icon-btn aa-btn" onClick={() => setDrawer('reading')} aria-label={t('Olvasássegítő (diszlexia)')} title={t('Olvasássegítő')}><span aria-hidden="true">Aa</span></button>
+        <button className="btn-ghost icon-btn" onClick={() => setDrawer('settings')} aria-label={t('Beállítások')}><IconGear /></button>
       </header>
       <Meander className="meander-top" />
 
       {(notice || saveFailed) && (
         <p className="warn-box" role="status">
-          {saveFailed ? 'A mentés ezen az eszközön nem érhető el; a haladás a lap bezárásakor elveszhet.' : notice}
-          {notice && <button className="btn-ghost" onClick={dismissNotice}>Rendben</button>}
+          {saveFailed ? t('A mentés ezen az eszközön nem érhető el; a haladás a lap bezárásakor elveszhet.') : notice && t(notice)}
+          {notice && <button className="btn-ghost" onClick={dismissNotice}>{t('Rendben')}</button>}
         </p>
       )}
 
       <main className="layout">
         <SceneView c={c} scene={scene} s={s} onSelect={onHotspot} reducedMotion={reduced} />
-        {sheetOpen && <button className="sheet-backdrop" aria-label="Panel bezárása" onClick={() => setSel(null)} />}
+        {sheetOpen && <button className="sheet-backdrop" aria-label={t('Panel bezárása')} onClick={() => setSel(null)} />}
         <div id="panel" ref={panelRef} tabIndex={-1} className={`panel-wrap${sheetOpen ? ' sheet' : ''}`} data-testid="panel">
           {sheetOpen && <span className="sheet-handle" aria-hidden="true" />}
           <Panel c={c} s={s} scene={scene} sel={sel} setSel={setSel} dispatch={dispatch} onResults={() => setView('results')} />
         </div>
       </main>
 
-      <nav className="bottomnav" aria-label="Fő navigáció">
-        <button onClick={() => setDrawer('map')}><IconMap /><span>Térkép</span></button>
-        <button onClick={() => setDrawer('evidence')}><span className="icon-wrap"><IconScroll /><span className="badge">{s.evidenceIds.length}</span></span><span>Bizonyítéktár</span></button>
-        <button onClick={() => setDrawer('journal')}><IconBook /><span>Napló</span></button>
-        <button onClick={() => setDrawer('help')}><IconLamp /><span>Segítség</span></button>
+      <nav className="bottomnav" aria-label={t('Fő navigáció')}>
+        <button onClick={() => setDrawer('map')}><IconMap /><span>{t('Térkép')}</span></button>
+        <button onClick={() => setDrawer('evidence')}><span className="icon-wrap"><IconScroll /><span className="badge">{s.evidenceIds.length}</span></span><span>{t('Bizonyítéktár')}</span></button>
+        <button onClick={() => setDrawer('journal')}><IconBook /><span>{t('Napló')}</span></button>
+        <button onClick={() => setDrawer('help')}><IconLamp /><span>{t('Segítség')}</span></button>
       </nav>
 
       <div className="toast-region" aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>

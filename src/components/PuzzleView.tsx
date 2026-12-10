@@ -1,4 +1,5 @@
 import { Speak } from './Reading';
+import { t } from '../i18n';
 import { reveal } from '../engine/secure';
 import { useEffect, useMemo, useState } from 'react';
 import type { Campaign, Puzzle, SaveState } from '../engine/types';
@@ -6,21 +7,19 @@ import { evidenceCountOf, HINT_PENALTY, missingRequirements, PUZZLE_MAX, puzzleS
 import { seededShuffle } from '../engine/shuffle';
 import { Refs } from './ui';
 import { asset } from '../engine/assets';
-import { campaign } from '../engine/content';
 
 interface Props { c: Campaign; s: SaveState; p: Puzzle; dispatch: (a: Action) => void }
 
-export function Hints({ hints, used, onHint, disabled, penalty }: { hints: [string, string]; used: number; onHint: () => void; disabled?: boolean; penalty: number }) {
-  const mentor = campaign.briefing.speaker.split(',')[0];
+export function Hints({ hints, used, onHint, disabled, penalty, mentor }: { hints: [string, string]; used: number; onHint: () => void; disabled?: boolean; penalty: number; mentor: string }) {
   return (
     <div className="hints">
-      {hints.slice(0, used).map((h, i) => <p key={i} className="hint"><strong>{mentor} {i + 1}. tippje:</strong> {h} <Speak text={h} label="A tipp felolvasása" /></p>)}
+      {hints.slice(0, used).map((h, i) => <p key={i} className="hint"><strong>{t('{name} {n}. tippje:', { name: mentor, n: i + 1 })}</strong> {h} <Speak text={h} label={t('A tipp felolvasása')} /></p>)}
       {used < 2 && !disabled && (
         <button type="button" className="btn-secondary" onClick={onHint}>
-          Segítség kérése ({used}/2)
+          {t('Segítség kérése ({used}/2)', { used })}
         </button>
       )}
-      <p className="small muted">Minden tipp {penalty} pontot von le ennek a feladatnak a pontszámából.</p>
+      <p className="small muted">{t('Minden tipp {p} pontot von le ennek a feladatnak a pontszámából.', { p: penalty })}</p>
     </div>
   );
 }
@@ -46,7 +45,7 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
     return (
       <section className="puzzle" data-seal={seal} aria-labelledby={`pz-${p.id}`}>
         <h3 id={`pz-${p.id}`}>🔒 {p.title}</h3>
-        <p>Ez a feladvány még zárolt. Hiányzik:</p>
+        <p>{t('Ez a feladvány még zárolt. Hiányzik:')}</p>
         <ul>{missingRequirements(s, p, c).map(m => <li key={m}>{m}</li>)}</ul>
       </section>
     );
@@ -69,7 +68,7 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
       <p className="eyebrow">{p.topic}</p>
       <h3 id={`pz-${p.id}`}>{p.title}</h3>
       <p className="prompt">{p.prompt}</p>
-      <Speak text={[p.title, p.prompt, ...(p.type === 'choice' ? choices.map((ch, i) => `${i + 1}. ${ch.text}`) : 'items' in p ? p.items.map(it => it.text) : [])]} label="A feladat felolvasása" />
+      <Speak text={[p.title, p.prompt, ...(p.type === 'choice' ? choices.map((ch, i) => `${i + 1}. ${ch.text}`) : 'items' in p ? p.items.map(it => it.text) : [])]} label={t('A feladat felolvasása')} />
 
       {pr.stage === 'decision' && (
         <form onSubmit={e => {
@@ -78,11 +77,11 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
         }}>
           {p.type === 'choice' && (
             <fieldset>
-              <legend className="sr-only">Válaszlehetőségek</legend>
+              <legend className="sr-only">{t('Válaszlehetőségek')}</legend>
               {choices.map(ch => (
                 <label key={ch.id} className={`option${ch.image ? ' option-photo' : ''}${choice === ch.id ? ' selected' : ''}`}>
                   <input type="radio" name={`ch-${p.id}`} value={ch.id} checked={choice === ch.id} onChange={() => setChoice(ch.id)} />
-                  {ch.image && <img className="photo" src={asset(ch.image)} alt={`Fénykép: ${ch.text}`} width={640} height={480} loading="lazy" />}
+                  {ch.image && <img className="photo" src={asset(ch.image)} alt={t('Fénykép: {t}', { t: ch.text })} width={640} height={480} loading="lazy" />}
                   <span>{ch.text}</span>
                 </label>
               ))}
@@ -90,29 +89,29 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
           )}
           {p.type === 'match' && (
             <fieldset>
-              <legend className="sr-only">Párosítás</legend>
-              {p.left.some(l => l.image) && <p className="small muted">Nézd meg alaposan a képeket, és mindegyik alatt válaszd ki a helyes feliratot.</p>}
+              <legend className="sr-only">{t('Párosítás')}</legend>
+              {p.left.some(l => l.image) && <p className="small muted">{t('Nézd meg alaposan a képeket, és mindegyik alatt válaszd ki a helyes feliratot.')}</p>}
               {p.left.map(l => (
                 <div key={l.id} className={`match-row${l.image ? ' match-row-photo' : ''}`}>
-                  {l.image && <img className="photo" src={asset(l.image)} alt={`Fénykép: ${l.text}`} width={640} height={480} loading="lazy" />}
+                  {l.image && <img className="photo" src={asset(l.image)} alt={t('Fénykép: {t}', { t: l.text })} width={640} height={480} loading="lazy" />}
                   <label htmlFor={`m-${p.id}-${l.id}`} className="match-left">{l.text}</label>
                   <select id={`m-${p.id}-${l.id}`} value={match[l.id] ?? ''} onChange={e => setMatch({ ...match, [l.id]: e.target.value })}>
-                    <option value="">– válassz –</option>
+                    <option value="">{t('– válassz –')}</option>
                     {rightOptions.map(r => <option key={r.id} value={r.id}>{r.text}</option>)}
                   </select>
                 </div>
               ))}
-              {matchDuplicate && <p className="small warn">Minden lehetőséget csak egyszer választhatsz.</p>}
+              {matchDuplicate && <p className="small warn">{t('Minden lehetőséget csak egyszer választhatsz.')}</p>}
             </fieldset>
           )}
           {p.type === 'classify' && (
             <fieldset>
-              <legend className="sr-only">Besorolás</legend>
+              <legend className="sr-only">{t('Besorolás')}</legend>
               {listItems.map(it => (
                 <div key={it.id} className="match-row match-row-wide">
                   <label htmlFor={`c-${p.id}-${it.id}`} className="item-text">{it.text}</label>
                   <select id={`c-${p.id}-${it.id}`} value={assign[it.id] ?? ''} onChange={e => setAssign({ ...assign, [it.id]: e.target.value })}>
-                    <option value="">– válassz –</option>
+                    <option value="">{t('– válassz –')}</option>
                     {p.categories.map(cat => <option key={cat.id} value={cat.id}>{cat.text}</option>)}
                   </select>
                 </div>
@@ -121,10 +120,10 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
           )}
           {p.type === 'map' && (
             <fieldset>
-              <legend className="small muted">A térkép oldalra görgethető. Minden helynévhez válaszd ki a pont számát.</legend>
-              <div className="map-scroll" tabIndex={0} aria-label="Térkép számozott pontokkal">
+              <legend className="small muted">{t('A térkép oldalra görgethető. Minden helynévhez válaszd ki a pont számát.')}</legend>
+              <div className="map-scroll" tabIndex={0} aria-label={t('Térkép számozott pontokkal')}>
                 <div className="map-box">
-                  <img src={asset(p.map)} alt="Vaktérkép felirat nélkül, számozott pontokkal" width={1600} height={1000} />
+                  <img src={asset(p.map)} alt={t('Vaktérkép felirat nélkül, számozott pontokkal')} width={1600} height={1000} />
                   {p.markers.map(m => {
                     const used = Object.entries(assign).find(([, v]) => v === m.id);
                     return (
@@ -137,41 +136,41 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
                 <div key={it.id} className="match-row">
                   <label htmlFor={`mp-${p.id}-${it.id}`} className="match-left">{it.text}</label>
                   <select id={`mp-${p.id}-${it.id}`} value={assign[it.id] ?? ''} onChange={e => setAssign({ ...assign, [it.id]: e.target.value })}>
-                    <option value="">– pont száma –</option>
-                    {p.markers.map(m => <option key={m.id} value={m.id}>{m.label}. pont</option>)}
+                    <option value="">{t('– pont száma –')}</option>
+                    {p.markers.map(m => <option key={m.id} value={m.id}>{t('{n}. pont', { n: m.label })}</option>)}
                   </select>
                 </div>
               ))}
-              {orderDuplicate && <p className="small warn">Egy pontot csak egy helynévhez rendelhetsz.</p>}
+              {orderDuplicate && <p className="small warn">{t('Egy pontot csak egy helynévhez rendelhetsz.')}</p>}
             </fieldset>
           )}
           {p.type === 'order' && (
             <fieldset>
-              <legend className="small muted">Add meg mindegyik elem helyét a sorban ({p.orderLabel}: 1 = első).</legend>
+              <legend className="small muted">{t('Add meg mindegyik elem helyét a sorban ({l}: 1 = első).', { l: p.orderLabel })}</legend>
               {listItems.map(it => (
                 <div key={it.id} className="match-row order-row">
-                  <select id={`o-${p.id}-${it.id}`} aria-label={`Hányadik: ${it.text}`} value={assign[it.id] ?? ''} onChange={e => setAssign({ ...assign, [it.id]: e.target.value })}>
+                  <select id={`o-${p.id}-${it.id}`} aria-label={t('Hányadik: {t}', { t: it.text })} value={assign[it.id] ?? ''} onChange={e => setAssign({ ...assign, [it.id]: e.target.value })}>
                     <option value="">–</option>
                     {p.items.map((_, i) => <option key={i} value={String(i + 1)}>{i + 1}.</option>)}
                   </select>
                   <label htmlFor={`o-${p.id}-${it.id}`} className="item-text">{it.text}</label>
                 </div>
               ))}
-              {orderDuplicate && <p className="small warn">Minden helyet csak egyszer használhatsz.</p>}
+              {orderDuplicate && <p className="small warn">{t('Minden helyet csak egyszer használhatsz.')}</p>}
             </fieldset>
           )}
           {pr.lastFeedback && <p className="feedback feedback-wrong" role="alert">{pr.lastFeedback}</p>}
           <button type="submit" className="btn-primary" disabled={!canSubmit}>
-            Döntés rögzítése
+            {t('Döntés rögzítése')}
           </button>
         </form>
       )}
 
       {pr.stage === 'evidence' && (
         <form onSubmit={e => { e.preventDefault(); dispatch({ type: 'ATTACH', puzzleId: p.id, evidenceIds: evSel }); }}>
-          <p className="feedback feedback-ok" role="status">Helyes döntés! Most indokold bizonyítékkal.</p>
+          <p className="feedback feedback-ok" role="status">{t('Helyes döntés! Most indokold bizonyítékkal.')}</p>
           <fieldset>
-            <legend>{p.evidencePrompt}{need > 1 && ` (válassz ${need}-t: ${evSel.length}/${need})`}</legend>
+            <legend>{p.evidencePrompt}{need > 1 && t(' (válassz {n}-t: {k}/{n})', { n: need, k: evSel.length })}</legend>
             {collected.map(e => {
               const on = evSel.includes(e.id);
               return (
@@ -185,21 +184,21 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
             })}
           </fieldset>
           {pr.lastFeedback && <p className="feedback feedback-wrong" role="alert">{pr.lastFeedback}</p>}
-          <button type="submit" className="btn-primary" disabled={evSel.length !== need}>{need > 1 ? 'Bizonyítékok csatolása' : 'Bizonyíték csatolása'}</button>
+          <button type="submit" className="btn-primary" disabled={evSel.length !== need}>{need > 1 ? t('Bizonyítékok csatolása') : t('Bizonyíték csatolása')}</button>
         </form>
       )}
 
       {pr.stage === 'done' && (
         <div className="solved" role="status">
-          <div className="stamp" aria-hidden="true"><span>{seal}</span><small>megoldva</small></div>
-          <p className="feedback feedback-ok"><strong>Megoldva.</strong> Pontszám: {puzzleScore(pr)} / {PUZZLE_MAX}{pr.hintsUsed > 0 && ` (tippek miatt −${pr.hintsUsed * HINT_PENALTY.puzzle})`}</p>
+          <div className="stamp" aria-hidden="true"><span>{seal}</span><small>{t('megoldva')}</small></div>
+          <p className="feedback feedback-ok"><strong>{t('Megoldva.')}</strong> {t('Pontszám: {a} / {b}', { a: puzzleScore(pr), b: PUZZLE_MAX })}{pr.hintsUsed > 0 && t(' (tippek miatt −{p})', { p: pr.hintsUsed * HINT_PENALTY.puzzle })}</p>
           <p>{reveal(p.explanation)}</p>
-          <Speak text={reveal(p.explanation)} label="A magyarázat felolvasása" />
+          <Speak text={reveal(p.explanation)} label={t('A magyarázat felolvasása')} />
           <Refs refs={p.textbookRefs} />
         </div>
       )}
 
-      {pr.stage !== 'done' && <Hints hints={p.hints} used={pr.hintsUsed} penalty={HINT_PENALTY.puzzle} onHint={() => dispatch({ type: 'HINT', target: p.id })} />}
+      {pr.stage !== 'done' && <Hints hints={p.hints} used={pr.hintsUsed} mentor={c.briefing.speaker.split(',')[0]} penalty={HINT_PENALTY.puzzle} onHint={() => dispatch({ type: 'HINT', target: p.id })} />}
     </section>
   );
 }

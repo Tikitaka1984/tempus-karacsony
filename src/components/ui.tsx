@@ -25,7 +25,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       <div className={`modal${wide ? ' modal-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id} ref={ref}>
         <div className="modal-head">
           <h2 id={id}>{title}</h2>
-          <button className="btn-ghost" onClick={onClose} aria-label="Bezárás">✕</button>
+          <button className="btn-ghost" onClick={onClose} aria-label={t('Bezárás')}>✕</button>
         </div>
         <div className="modal-body">{children}</div>
       </div>
@@ -33,17 +33,17 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export const refText = (r: TextbookRef) => `Kiállítás: ${r.page}`;
+export const refText = (r: TextbookRef) => t('Kiállítás: {p}', { p: r.page });
 
 export function Refs({ refs }: { refs?: TextbookRef[] }) {
   if (!refs?.length) return null;
-  return <p className="refs"><span className="tag tag-book">Tankönyv</span> {refs.map(refText).join('; ')}</p>;
+  return <p className="refs"><span className="tag tag-book">{t('Forrás')}</span> {refs.map(refText).join('; ')}</p>;
 }
 
 export function FictionTag({ fictional }: { fictional: boolean }) {
   return fictional
-    ? <span className="tag tag-fiction">Játékbeli rekonstrukció</span>
-    : <span className="tag tag-book">Forrás-összefoglaló</span>;
+    ? <span className="tag tag-fiction">{t('Játékbeli rekonstrukció')}</span>
+    : <span className="tag tag-book">{t('Forrás-összefoglaló')}</span>;
 }
 
 /** Újrakezdés gyakorláshoz, megerősítéssel (a mostani eredmény és az igazolás adatai törlődnek). */

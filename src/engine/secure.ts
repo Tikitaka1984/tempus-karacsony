@@ -68,3 +68,12 @@ export function sealPack(pack: AnyObj): AnyObj {
   if (f.correctedRecord) f.correctedRecord = hide(f.correctedRecord);
   return out;
 }
+
+/** Fordítási réteg a diákváltozatban: a magyarázatok és a visszaállított bejegyzés kódolva. */
+export function sealOverlay(pack: AnyObj): AnyObj {
+  const out = JSON.parse(JSON.stringify(pack));
+  for (const p of Object.values(out.puzzles ?? {}) as AnyObj[]) if (typeof p.explanation === 'string') p.explanation = hide(p.explanation);
+  const f = out.chapter?.finalCase;
+  if (f) for (const k of ['explanation', 'correctedRecord']) if (typeof f[k] === 'string') f[k] = hide(f[k]);
+  return out;
+}

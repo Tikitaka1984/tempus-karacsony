@@ -1,4 +1,5 @@
 import type { Campaign, Hotspot, SaveState, Scene } from '../engine/types';
+import { t } from '../i18n';
 import { IconCheck, IconSearch } from './Icons';
 import { asset } from '../engine/assets';
 import { Snow } from './Festive';
@@ -32,7 +33,7 @@ export function SceneView({ scene, s, onSelect, reducedMotion }: { c: Campaign; 
         ))}
       </figure>
       {scene.hotspots.length > 0 && (
-        <nav className="hotspot-list" aria-label="A helyszín elemei">
+        <nav className="hotspot-list" aria-label={t('A helyszín elemei')}>
           {scene.hotspots.map(h => (
             <button key={h.id} type="button" className={`chip${done(h, s) ? ' chip-done' : ''}`} onClick={() => onSelect(h)}>
               {done(h, s) ? '✓ ' : ''}{h.label}

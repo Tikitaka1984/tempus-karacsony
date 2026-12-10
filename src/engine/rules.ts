@@ -1,4 +1,5 @@
 // Tiszta játékszabályok – a felülettől független, egységtesztelt logika.
+import { t } from '../i18n';
 import type {
   Campaign, Chapter, FinalCase, Puzzle, PuzzleProgress, PuzzleStatus, SaveState, Scene
 } from './types';
@@ -88,7 +89,7 @@ export function puzzleStatus(s: SaveState, p: Puzzle): PuzzleStatus {
 export function missingRequirements(s: SaveState, p: Puzzle, c: Campaign): string[] {
   const ev = p.requiresEvidence.filter(e => !s.evidenceIds.includes(e)).map(e => c.evidence.find(x => x.id === e)?.title ?? e);
   const pz = p.requiresPuzzles.filter(id => !isSolved(s, id)).map(id => c.puzzles.find(x => x.id === id)?.title ?? id);
-  return [...ev.map(t => `bizonyíték: ${t}`), ...pz.map(t => `előző feladvány: ${t}`)];
+  return [...ev.map(x => t('bizonyíték: {t}', { t: x })), ...pz.map(x => t('előző feladvány: {t}', { t: x }))];
 }
 
 export function finalOpen(s: SaveState, c: Campaign, chapterId: string): boolean {
@@ -154,7 +155,7 @@ function collect(s: SaveState, c: Campaign, evidenceId: string, now: number): Sa
   if (s.evidenceIds.includes(evidenceId)) return s;
   const ev = c.evidence.find(e => e.id === evidenceId);
   if (!ev) return s;
-  return log({ ...s, evidenceIds: [...s.evidenceIds, evidenceId] }, `Új bizonyíték: ${ev.title}.`, now);
+  return log({ ...s, evidenceIds: [...s.evidenceIds, evidenceId] }, t('Új bizonyíték: {t}.', { t: ev.title }), now);
 }
 
 const setFinal = (s: SaveState, chapterId: string, pr: PuzzleProgress): SaveState => ({ ...s, finals: { ...s.finals, [chapterId]: pr } });
@@ -162,14 +163,14 @@ const setFinal = (s: SaveState, chapterId: string, pr: PuzzleProgress): SaveStat
 export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): SaveState {
   switch (a.type) {
     case 'SEE_BRIEFING':
-      return s.briefingSeen ? s : log({ ...s, briefingSeen: true }, 'Éva eligazítása: a holnap nyíló kiállítás feliratai összekeveredtek, és a katalógusban egy hamis bejegyzés van.', now);
+      return s.briefingSeen ? s : log({ ...s, briefingSeen: true }, t('Éva eligazítása: a holnap nyíló kiállítás feliratai összekeveredtek, és a katalógusban egy hamis bejegyzés van.'), now);
 
     case 'GO_SCENE': {
       const scene = sceneOf(c, a.sceneId);
       if (!scene || !isSceneOpen(s, scene)) return s;
       const first = !s.visitedSceneIds.includes(scene.id);
       const next = { ...s, currentSceneId: scene.id, visitedSceneIds: first ? [...s.visitedSceneIds, scene.id] : s.visitedSceneIds };
-      return first ? log(next, `Megérkeztél: ${scene.title} (${scene.eraLabel}).`, now) : next;
+      return first ? log(next, t('Megérkeztél: {t} ({e}).', { t: scene.title, e: scene.eraLabel }), now) : next;
     }
 
     case 'TALK': {
@@ -177,7 +178,7 @@ export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): 
       if (!w) return s;
       let next = s;
       if (!s.talkedWitnessIds.includes(w.id)) {
-        next = log({ ...s, talkedWitnessIds: [...s.talkedWitnessIds, w.id] }, `Meghallgattad: ${w.name} (${w.role}).`, now);
+        next = log({ ...s, talkedWitnessIds: [...s.talkedWitnessIds, w.id] }, t('Meghallgattad: {n} ({r}).', { n: w.name, r: w.role }), now);
       }
       if (w.givesEvidence) next = collect(next, c, w.givesEvidence, now);
       for (const scene of c.scenes) {
@@ -225,7 +226,7 @@ export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): 
       const attempt = pr.decisionAttempts + 1;
       if (checkDecision(p, a.answer)) {
         return log({ ...s, puzzles: { ...s.puzzles, [p.id]: { ...pr, stage: 'evidence', decisionAttempts: attempt, decisionPoints: pointsForAttempt(POINTS.puzzleDecision, attempt), lastFeedback: undefined } } },
-          `${p.title}: helyes döntés. Most támaszd alá bizonyítékkal!`, now);
+          t('{t}: helyes döntés. Most támaszd alá bizonyítékkal!', { t: p.title }), now);
       }
       return { ...s, puzzles: { ...s.puzzles, [p.id]: { ...pr, decisionAttempts: attempt, lastFeedback: p.wrongFeedback } } };
     }
@@ -238,7 +239,7 @@ export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): 
       const attempt = pr.evidenceAttempts + 1;
       if (checkEvidence(p, a.evidenceIds)) {
         return log({ ...s, puzzles: { ...s.puzzles, [p.id]: { ...pr, stage: 'done', evidenceAttempts: attempt, evidencePoints: pointsForAttempt(POINTS.puzzleEvidence, attempt), solvedAt: now, lastFeedback: undefined } } },
-          `Megoldva: ${p.title}.`, now);
+          t('Megoldva: {t}.', { t: p.title }), now);
       }
       return { ...s, puzzles: { ...s.puzzles, [p.id]: { ...pr, evidenceAttempts: attempt, lastFeedback: p.evidenceWrongFeedback } } };
     }
@@ -251,7 +252,7 @@ export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): 
       const attempt = f.decisionAttempts + 1;
       if (isFalseStatement(ch.finalCase, a.statementId)) {
         return log(setFinal(s, ch.id, { ...f, stage: 'evidence', decisionAttempts: attempt, decisionPoints: pointsForAttempt(POINTS.finalDecision, attempt), lastFeedback: undefined }),
-          `${ch.title}: a hamis bejegyzést azonosítottad.`, now);
+          t('{t}: a hamis bejegyzést azonosítottad.', { t: ch.title }), now);
       }
       return setFinal(s, ch.id, { ...f, decisionAttempts: attempt, lastFeedback: ch.finalCase.wrongFeedback });
     }
@@ -265,7 +266,7 @@ export function reduce(c: Campaign, s: SaveState, a: Action, now = Date.now()): 
       const attempt = f.evidenceAttempts + 1;
       if (checkFinalEvidence(ch.finalCase, a.evidenceIds)) {
         let next = log(setFinal(s, ch.id, { ...f, stage: 'done', evidenceAttempts: attempt, evidencePoints: pointsForAttempt(POINTS.finalEvidence, attempt), solvedAt: now, lastFeedback: undefined }),
-          `${ch.title}: az ügy lezárva, a hiteles bejegyzés visszaállítva.`, now);
+          t('{t}: az ügy lezárva, a hiteles bejegyzés visszaállítva.', { t: ch.title }), now);
         if (c.chapters.every(x => next.finals[x.id].stage === 'done')) next = { ...next, finished: true, finishedAt: now };
         return next;
       }
@@ -321,9 +322,9 @@ export function assess(c: Campaign, s: SaveState): Assessment {
       const pts = puzzleScore(pr);
       score += pts; hints += pr.hintsUsed; wrong += wrongOf(pr);
       if (pr.stage === 'done') { solved++; if (pr.hintsUsed === 0) independent++; }
-      const t = topics.get(p.topic) ?? { score: 0, max: 0 };
-      t.score += pts; t.max += PUZZLE_MAX;
-      topics.set(p.topic, t);
+      const tp = topics.get(p.topic) ?? { score: 0, max: 0 };
+      tp.score += pts; tp.max += PUZZLE_MAX;
+      topics.set(p.topic, tp);
     }
     const f = s.finals[ch.id];
     score += finalScore(f); hints += f.hintsUsed; wrong += wrongOf(f);

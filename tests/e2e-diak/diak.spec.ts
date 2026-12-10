@@ -17,6 +17,19 @@ test('diákváltozat: tanári felület és megoldókulcs nélkül', async ({ pag
     'ezt maga a vállalat is elismeri',                                  // záró magyarázat
     'Az adventi koszorú és a fegyverszünet felirata felesleges volt',   // K2 magyarázat
     'Az elterelő pontok: Párizs (2), Krakkó (6) és Athén (8)',          // K3 magyarázat
-    'Haddon Sundblom festményeivel csak egységesítette'])               // kijavított bejegyzés
+    'Haddon Sundblom festményeivel csak egységesítette',                // kijavított bejegyzés
+    'as the company itself acknowledges',                               // angol záró magyarázat
+    'The labels for the Advent wreath and the truce were not needed',   // angol K2 magyarázat
+    'The distractor points: Paris (2)',                                 // angol K3 magyarázat
+    'with Haddon Sundblom’s paintings, only standardised'])             // angol kijavított bejegyzés
     expect(src, leak).not.toContain(leak);
+});
+
+test('diákváltozat angolul: nyelvváltó működik, megoldás továbbra sincs', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByTestId('lang-btn').click();
+  await expect(page.getByRole('button', { name: /^The Mixed-up Exhibition/ })).toBeVisible();
+  await expect(page.getByText('Tanári nézet')).toHaveCount(0);
 });
