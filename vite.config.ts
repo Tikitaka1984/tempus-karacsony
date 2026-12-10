@@ -12,7 +12,7 @@ function sealedContent(): Plugin {
     enforce: 'pre',
     load(id) {
       const file = id.split('?')[0];
-      if (!/content[\\/](regio)[\\/][^\\/]+\.json$/.test(file)) return null;
+      if (!/content[\\/](karacsony)[\\/][^\\/]+\.json$/.test(file)) return null;
       return JSON.stringify(sealPack(JSON.parse(fs.readFileSync(file, 'utf8'))));
     }
   };

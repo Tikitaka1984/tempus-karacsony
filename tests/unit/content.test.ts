@@ -4,30 +4,30 @@ import type { Campaign } from '../../src/engine/types';
 describe('tartalomcsomag', () => {
   it('nincs hibás hivatkozás', () => expect(contentErrors).toEqual([]));
 
-  it('terjedelem: egy helyszín (iroda) + korrektúra, 6 feladvány és 1 záró ügy – egy tanórára méretezve', () => {
-    expect(campaign.chapters.map(ch => ch.id)).toEqual(['regio']);
-    expect(campaign.scenes.map(s => s.id)).toEqual(['iroda', 'korrektura']);
+  it('terjedelem: egy helyszín (kiállítóterem) + kurátori iroda, 6 feladvány és 1 záró ügy – egy tanórára méretezve', () => {
+    expect(campaign.chapters.map(ch => ch.id)).toEqual(['karacsony']);
+    expect(campaign.scenes.map(s => s.id)).toEqual(['kiallitas', 'katalogus']);
     expect(campaign.puzzles.map(p => p.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6']);
-    expect(campaign.puzzles.every(p => p.sceneId === 'iroda')).toBe(true);
+    expect(campaign.puzzles.every(p => p.sceneId === 'kiallitas')).toBe(true);
     expect(campaign.witnesses).toHaveLength(3);
-    expect(campaign.puzzles.map(p => p.type)).toEqual(['map', 'match', 'classify', 'match', 'order', 'choice']);
+    expect(campaign.puzzles.map(p => p.type)).toEqual(['order', 'match', 'map', 'match', 'classify', 'choice']);
   });
 
-  it('a fejezet kulcsadatai szerepelnek (megyék, látnivalók, termékek, rendezvények)', () => {
+  it('a források kulcsadatai szerepelnek', () => {
     const all = JSON.stringify(campaign).toLowerCase();
-    ['Fejér', 'Veszprém', 'Komárom-Esztergom', 'Székesfehérvár', 'Tatabánya', 'Bakony', 'Vértes', 'Gerecse', 'Velencei-tó', 'Gorsium', 'Bory-vár',
-      'Sümeg', 'Zirc', 'Tata', 'Turul', 'Herend', '1826', '1851', 'Viktória', 'ezerjó', 'juhfark', 'kékfest', 'passió', 'Pannon Csillagda',
-      'Floralia', 'Patara', 'Királyi Napok', 'Móri Bornapok', 'Vadlúd', 'királyok városa', 'királynék városa', 'Samu', '300 ezer']
+    ['336', '354', 'Saturnalia', 'december 17', 'Aurelianus', '274', 'Greccio', '1223', 'Myra', 'december 6', 'Csendes éj', '1818', 'Oberndorf', 'Joseph Mohr', 'Gruber',
+      'Wichern', '1839', 'Hamburg', 'Henry Cole', 'Horsley', '1843', 'Windsor', '1848', 'Brunszvik', '1828', 'Thomas Nast', '1881', 'Sundblom', '1931', 'Julián', 'január 7',
+      '1647', 'parlament', '1914', 'Befana', 'Sinterklaas', 'Gyed Moroz', 'Jézuska']
       .forEach(x => expect(all, x).toContain(x.toLowerCase()));
   });
 
-  it('képfelismerés: a fotók a projektben vannak, és sem a felirat, sem az alt szöveg nem árulja el a megoldást', async () => {
+  it('képfelismerés: a képek a projektben vannak, és sem a felirat, sem az alt szöveg nem árulja el a megoldást', async () => {
     const { assetExists } = await import('../../src/engine/assets');
     const photos = campaign.puzzles.flatMap(p => (p.type === 'match' ? p.left : p.type === 'choice' ? p.choices : []).filter(x => x.image));
-    expect(photos.length).toBe(10);
+    expect(photos.length).toBe(6);
     photos.forEach(ph => {
       expect(assetExists(ph.image!), ph.image).toBe(true);
-      expect(ph.text).toMatch(/^(\d\. fotó|[A-D] kép)$/);
+      expect(ph.text).toMatch(/^\d\. kép$/);
     });
   });
 

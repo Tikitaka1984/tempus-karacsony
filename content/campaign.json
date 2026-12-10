@@ -1,35 +1,35 @@
 {
-  "id": "tempus-kozepdunantul",
+  "id": "tempus-karacsony",
   "version": "0.1.0",
   "title": "TEMPUS",
-  "subtitle": "Közép-Dunántúl – a hamis kalauz (turisztikai nyomozás)",
+  "subtitle": "Karácsonyi különkiadás – a karácsony története",
   "briefing": {
-    "speaker": "Anna, a Tourinform-iroda vezetője",
-    "portrait": "assets/portraits/anna.svg",
+    "speaker": "Éva, a kiállítás kurátora",
+    "portrait": "assets/portraits/eva.svg",
     "lines": [
-      "Szia, gyakornok! Jó, hogy itt vagy: holnap nyomdába megy az új Közép-Dunántúl kalauz, de valaki hibás adatokat csempészett bele.",
-      "A térképről lemaradtak a nevek, a fotók feliratai összekeveredtek, és a szövegben is van egy hamis bejegyzés. Neked kell rendbe tenned.",
-      "Minden, amire szükséged lehet, itt van az irodában: a falitérkép, a rendezvénynaptár, a könyvespolc, a prospektusok és a vitrin. Beszélj Rékával, Bencével és Clarával is!",
-      "Minden döntésedet bizonyítékkal támaszd alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhetsz."
+      "Jó estét! Örülök, hogy segít: holnap nyílik „A karácsony története” kiállításunk, de baj van.",
+      "Valaki leszedte a képek feliratait, összekeverte az idővonalat, és a katalógusba is becsempészett egy hamis állítást.",
+      "A teremben minden ott van, amire szüksége lehet: tablók, tárlók, vitrinek, a vándortérkép és az ajándékhozók tablója. Beszéljen Mártonnal, Lilivel és Horváth tanár úrral is!",
+      "Minden döntését bizonyítékkal támassza alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhet. Boldog karácsonyt!"
     ]
   },
   "sources": [
     {
-      "id": "s-tk",
-      "title": "„7. Közép-Dunántúl régió” – tankönyvi fejezet (a 13. évfolyamos turisztikai tananyag része), 7.1–7.4. táblázat és keretes részek",
-      "rights": "A fejezet tartalma saját szavakkal összefoglalva, oktatási célra.",
-      "note": "Fotók (Wikimedia Commons, átméretezve és körbevágva): Bory-vár – Oliv0, Élisabeth Clary, CC BY-SA 3.0; Gorsium – Sunion, CC BY-SA 3.0; Sümegi vár – Erdész Károly, CC BY-SA 3.0; Zirci apátság – Random photos 2000, CC0; Tatai vár – EtelkaCsilla, CC BY-SA 3.0; Turul-emlékmű – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; Veszprém, Szent Mihály-székesegyház – SNRTZ, CC BY-SA 4.0; Nemzeti Emlékhely, Székesfehérvár – Globetrotter19, CC BY-SA 3.0; Pápa, Esterházy-kastély – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; Monostori Erőd – Szalay3, CC BY-SA 4.0."
+      "id": "s-forras",
+      "title": "Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja)",
+      "rights": "A tények saját szavakkal összefoglalva, oktatási célra.",
+      "note": "Képek (Wikimedia Commons; körbevágva, átméretezve): a 354-es naptár decemberi lapja – Filocalus, közkincs; Giotto: A grecciói betlehem (Assisi, 1295 k.) – közkincs; John Callcott Horsley: az első karácsonyi képeslap (1843) – közkincs; J. L. Williams: A windsori kastély karácsonyfája (Illustrated London News, 1848) – közkincs; Thomas Nast: Merry Old Santa Claus (1881) – közkincs; A Csendes éj-kápolna, Oberndorf – High Contrast, CC BY 3.0 DE."
     },
     {
-      "id": "s-osm",
-      "title": "Vaktérkép: Natural Earth 1:10 m (közkincs) megyehatár-, tó- és folyóadatai alapján, saját szerkesztés",
-      "rights": "Natural Earth – közkincs (public domain)."
+      "id": "s-terkep",
+      "title": "Vaktérkép: Natural Earth 1:50 m országhatárai (közkincs), saját szerkesztés",
+      "rights": "Natural Earth – közkincs."
     },
     {
       "id": "s-jatek",
       "title": "Játékbeli rekonstrukció",
       "rights": "A játék saját, fiktív szövege; nem valódi dokumentum.",
-      "note": "A szereplők és a fiktív jelölésű iratok (szórólap, jegyzet, fotólista) kitaláltak, de a fejezet tényeihez igazodnak."
+      "note": "A szereplők és a fiktív jelölésű iratok (leltár, jegyzetek, újságkivágás) kitaláltak, de az ellenőrzött források tényeit foglalják össze."
     }
   ]
 }

@@ -46,7 +46,7 @@ function NextStep({ c, s, scene, setSel, dispatch }: Pick<Props, 'c' | 's' | 'sc
       ))}</div>
     </>);
   } else if (allSolved) {
-    body = <p>A helyszín minden feladványát megoldottad. A helyszín panelján átléphetsz a korrektúraterembe.</p>;
+    body = <p>A helyszín minden feladványát megoldottad. A helyszín panelján átléphetsz a kurátor irodájába.</p>;
   } else {
     body = <p>Vizsgáld meg a helyszín többi elemét (a kép alatti gombsor), hogy megszerezd a feladványokhoz szükséges bizonyítékokat.</p>;
   }

@@ -77,7 +77,7 @@ export function ReadingPanel() {
             <label key={f} className={`font-choice fc-${f}${prefs.font === f ? ' on' : ''}`}>
               <input type="radio" name="read-font" value={f} checked={prefs.font === f} onChange={() => set({ font: f })} />
               <span className="fc-name">{FONT_LABEL[f]}</span>
-              <span className="fc-sample" aria-hidden="true">Árvíztűrő tükörfúrógép – Közép-Dunántúl</span>
+              <span className="fc-sample" aria-hidden="true">Árvíztűrő tükörfúrógép – karácsony</span>
             </label>
           ))}
         </div>

@@ -6,11 +6,11 @@ describe('mentés', () => {
   it('üres tárolónál üres eredmény', () => expect(loadSave(c).kind).toBe('empty'));
 
   it('mentés és visszatöltés', () => {
-    const s = reduce(c, newGame(c, 0), { type: 'TALK', witnessId: 'w-reka' }, 1);
+    const s = reduce(c, newGame(c, 0), { type: 'TALK', witnessId: 'w-marton' }, 1);
     expect(writeSave(s)).toBe(true);
     const r = loadSave(c);
     expect(r.kind).toBe('ok');
-    if (r.kind === 'ok') expect(r.state.evidenceIds).toContain('E-fotoarchivum');
+    if (r.kind === 'ok') expect(r.state.evidenceIds).toContain('E-leltar');
   });
 
   it('sérült mentés: biztonságos újrakezdés tájékoztatással', () => {

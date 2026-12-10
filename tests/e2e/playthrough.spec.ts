@@ -17,7 +17,7 @@ async function start(page: Page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: /^A hamis kalauz/ }).click();
+  await page.getByRole('button', { name: /^Az összekevert kiállítás/ }).click();
 }
 
 const back = (page: Page) => page.getByRole('button', { name: 'Vissza a helyszínhez' }).click();
@@ -36,59 +36,83 @@ async function decideAndProve(page: Page, evidence: RegExp) {
 }
 const pick = async (page: Page, map: [string, string][]) => { for (const [item, opt] of map) await page.getByLabel(item, { exact: true }).selectOption({ label: opt }); };
 
-const ALL_ITEMS = [/^Szabó Réka/, /^Molnár Bence/, /^Clara Hoffmann/, /^Falitérkép/, /^Rendezvénynaptár/, /^Könyvespolc/, /^Prospektusállvány/, /^Kék mappa/, /^Laptop a pulton/, /^Termékvitrin/];
+const ALL_ITEMS = [/^Fekete Márton/, /^Szabó Lili/, /^Horváth Gyula/, /^Római tabló/, /^Vándortérkép/, /^Középkori tárló/, /^Karácsonyfa/, /^Vitrin: XIX/, /^Vitrin: naptárak/, /^Az ajándékhozók/, /^Újságkivágás/];
 
 async function solveAll(page: Page, opts: { mistakes?: boolean } = {}) {
   await visit(page, ALL_ITEMS);
-  await expect(page.getByRole('button', { name: /Bizonyítéktár/ })).toContainText('10');
+  await expect(page.getByRole('button', { name: /Bizonyítéktár/ })).toContainText('11');
 
   await openTask(page, 'K1');
-  await expect(page.locator('.map-marker')).toHaveCount(9);
-  await pick(page, [['Székesfehérvár', '3. pont'], ['Veszprém', '1. pont'], ['Tatabánya', '8. pont'], ['Pápa', '7. pont'], ['Komárom', '5. pont'], ['Zirc', '9. pont']]);
-  await shot(page, '03-terkep');
-  await decideAndProve(page, /A régió falitérképe/);
+  for (const [i, t] of ['Aurelianus birodalmi rangra emeli a Legyőzhetetlen Nap kultuszát', 'Rómában már december 25-én ünneplik a karácsonyt',
+    'Szent Ferenc élő betlehemet rendez Greccióban', 'Először csendül fel a „Csendes éj”', 'Wichern elkészíti az első adventi koszorút',
+    'Megjelenik az első nyomtatott karácsonyi képeslap'].entries())
+    await page.getByLabel(`Hányadik: ${t}`).selectOption(String(i + 1));
+  await decideAndProve(page, /Római tabló/);
 
   await openTask(page, 'K2');
   await expect(page.locator('.match-row-photo img')).toHaveCount(6);
   await expect(page.locator('.match-row-photo img').first()).toHaveJSProperty('complete', true);
-  await pick(page, [['1. fotó', 'Bory-vár, Székesfehérvár'], ['2. fotó', 'Gorsium, Tác'], ['3. fotó', 'Sümegi vár'],
-    ['4. fotó', 'Ciszterci apátság, Zirc'], ['5. fotó', 'Tatai vár'], ['6. fotó', 'Turul-emlékmű, Tatabánya']]);
+  await pick(page, [['1. kép', 'A 354-es római naptár decemberi lapja'], ['2. kép', 'Giotto freskója a grecciói betlehemről'],
+    ['3. kép', 'Az első nyomtatott karácsonyi képeslap (1843)'], ['4. kép', 'Viktória és Albert karácsonyfája (1848)'],
+    ['5. kép', 'Thomas Nast Mikulás-rajza (1881)'], ['6. kép', 'A Csendes éj-kápolna, Oberndorf']]);
   await page.locator('.match-row-photo').first().scrollIntoViewIfNeeded();
   await shot(page, '04-kepfelismeres');
   await noHorizontalScroll(page);
-  await decideAndProve(page, /A kalauz fotóarchívuma/);
+  await decideAndProve(page, /Márton leltára/);
 
   await openTask(page, 'K3');
-  await pick(page, [['Gorsium–Herculia romjai', 'Fejér megye'], ['Brunszvik-kastély, Martonvásár', 'Fejér megye'], ['Csókakő vára', 'Fejér megye'],
-    ['Herendi Porcelánmanufaktúra', 'Veszprém megye'], ['Somló-hegy', 'Veszprém megye'], ['Szent Mauríciusz-monostor, Bakonybél', 'Veszprém megye'],
-    ['Monostori Erőd', 'Komárom-Esztergom megye'], ['Kamalduli remeteség, Majk', 'Komárom-Esztergom megye']]);
-  await decideAndProve(page, /Fejér megye látnivalói/);
+  await expect(page.locator('.map-marker')).toHaveCount(9);
+  await pick(page, [['Betlehem', '7. pont'], ['Róma', '5. pont'], ['Myra', '1. pont'], ['Oberndorf', '3. pont'], ['Hamburg', '9. pont'], ['London', '4. pont']]);
+  await shot(page, '03-terkep');
+  await decideAndProve(page, /A vándortérkép jelmagyarázata/);
 
   await openTask(page, 'K4');
-  await pick(page, [['Mór', 'Borvidék, amelynek jelképe az ezerjó'], ['Somló', 'Bazalt tanúhegy borvidéke, jellegzetes fajtája a juhfark'],
-    ['Herend', 'Világhírű porcelánmanufaktúra'], ['Pápa', 'Kékfestő múzeum és működő műhely'],
-    ['Magyarpolány', 'Nemzetközileg ismert passiójáték a Kálvária-dombon'], ['Bakonybél', 'Csillagvizsgáló, a csillagturizmus központja']]);
-  await decideAndProve(page, /A termékvitrin ismertető kártyái/);
+  await pick(page, [['Magyarország', 'Szenteste a Jézuska'], ['Olaszország', 'Január 6-án a Befana, a jóságos öregasszony'],
+    ['Spanyolország', 'Január 6-ra virradóra a háromkirályok'], ['Hollandia', 'December 5-én este Sinterklaas'],
+    ['Oroszország', 'Szilveszterkor Gyed Moroz (Fagy apó)'], ['Egyesült Államok', 'December 25-re virradóra Santa Claus']]);
+  await decideAndProve(page, /Az ajándékhozók tablója/);
 
   await openTask(page, 'K5');
-  for (const [i, t] of ['Floralia, Tác', 'Tatai Patara Történelmi Fesztivál', 'Királyi Napok, Székesfehérvár', 'Móri Bornapok', 'Tatai Vadlúd Sokadalom'].entries())
-    await page.getByLabel(`Hányadik: ${t}`).selectOption(String(i + 1));
-  await decideAndProve(page, /A rendezvénynaptár/);
+  await pick(page, [['Angliában 1647-ben a parlament eltörölte a karácsony megünneplését.', 'Igazolt tény'], ['Cromwell egymaga tiltotta be a karácsonyt.', 'Legenda vagy tévhit'],
+    ['1914 karácsonyán brit és német katonák a senki földjén találkoztak.', 'Igazolt tény'], ['A római Saturnalia december 25-én volt.', 'Legenda vagy tévhit'],
+    ['Szent Miklós a kis-ázsiai Myra püspöke volt a 4. században.', 'Igazolt tény'], ['Luther Márton állította az első gyertyás karácsonyfát.', 'Legenda vagy tévhit'],
+    ['Az első adventi koszorú 1839-ben készült Hamburgban.', 'Igazolt tény'], ['Brunszvik Teréz 1824-es fája bizonyítottan az első magyarországi karácsonyfa.', 'Legenda vagy tévhit']]);
+  await shot(page, '05-teny-vagy-legenda');
+  await decideAndProve(page, /Horváth tanár úr jegyzete/);
 
   await openTask(page, 'K6');
-  await expect(page.locator('label.option-photo')).toHaveCount(4);
   if (opts.mistakes) {
-    await page.locator('label.option-photo', { hasText: 'B kép' }).click();
+    await page.getByRole('radio', { name: /vízkereszttel/ }).check();
     await page.getByRole('button', { name: 'Döntés rögzítése' }).click();
-    await expect(page.getByRole('alert')).toContainText('királyoké');
+    await expect(page.getByRole('alert')).toContainText('naptárvitrin');
     await page.getByRole('button', { name: /Segítség kérése/ }).click();
-    await expect(page.getByText('Anna 1. tippje:')).toBeVisible();
+    await expect(page.getByText('Éva 1. tippje:')).toBeVisible();
   }
-  await page.locator('label.option-photo', { hasText: 'A kép' }).click();
-  await expect(page.locator('label.option-photo.selected')).toHaveCount(1);
-  await shot(page, '05-kiralynek-varosa');
+  await page.getByRole('radio', { name: /Julián-naptár/ }).check();
   await noHorizontalScroll(page);
-  await decideAndProve(page, /Helytörténeti kötet/);
+  await decideAndProve(page, /A naptárvitrin felirata/);
+}
+
+async function closeCase(page: Page, mistakes: boolean) {
+  await page.getByTestId('go-katalogus').click();
+  await expect(page.getByRole('heading', { name: /A kurátor irodája/, level: 2 })).toBeVisible();
+  await page.getByTestId('open-final').click();
+  await page.waitForTimeout(600); // a felcsúszó panel animációja
+  await page.locator('label.option', { hasText: 'a Coca-Cola 1931-es reklámja' }).click();
+  await page.getByRole('button', { name: 'Ez a hamis bejegyzés' }).click();
+  await page.getByRole('checkbox', { name: /Lili tárlatvezetői jegyzete/ }).check();
+  if (mistakes) {
+    await page.getByRole('checkbox', { name: /A naptárvitrin felirata/ }).check();
+    await page.getByRole('button', { name: 'Vádirat benyújtása' }).click();
+    await expect(page.getByRole('alert')).toContainText('Lili jegyzete');
+    await page.getByRole('checkbox', { name: /A naptárvitrin felirata/ }).uncheck();
+  }
+  await page.getByRole('checkbox', { name: /Újságkivágás/ }).check();
+  await shot(page, '06-lezaras');
+  await page.getByRole('button', { name: 'Vádirat benyújtása' }).click();
+  await expect(page.getByText('Ügy lezárva.')).toBeVisible();
+  await expect(page.getByText(/19\. században Thomas Nast rajzai/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Eredménylap megnyitása' }).click();
 }
 
 test('teljes játékút hibás válasszal, segítséggel, lezárással és igazolással', async ({ page }) => {
@@ -100,39 +124,24 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Anna' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Éva' })).toBeVisible();
   await shot(page, '01-eligazitas');
   await noHorizontalScroll(page);
-  await page.getByRole('button', { name: /^A hamis kalauz/ }).click();
-  await expect(page.getByRole('heading', { name: 'A székesfehérvári Tourinform-iroda', level: 2 })).toBeVisible();
-  await shot(page, '02-iroda');
+  await page.getByRole('button', { name: /^Az összekevert kiállítás/ }).click();
+  await expect(page.getByRole('heading', { name: 'Kiállítóterem – „A karácsony története”', level: 2 })).toBeVisible();
+  await page.waitForTimeout(700);
+  await shot(page, '02-kiallitas');
   await noHorizontalScroll(page);
 
   await solveAll(page, { mistakes: true });
 
-  await page.getByTestId('go-korrektura').click();
-  await expect(page.getByRole('heading', { name: /Korrektúra/, level: 2 })).toBeVisible();
-  await page.getByTestId('open-final').click();
-  await page.waitForTimeout(600); // a felcsúszó panel animációja
-  await page.locator('label.option', { hasText: 'az 1867-es párizsi világkiállításon' }).click();
-  await page.getByRole('button', { name: 'Ez a hamis bejegyzés' }).click();
-  await page.getByRole('checkbox', { name: /Szórólap a herendi manufaktúrából/ }).check();
-  await page.getByRole('checkbox', { name: /Komárom-Esztergom megye látnivalói/ }).check();
-  await page.getByRole('button', { name: 'Vádirat benyújtása' }).click();
-  await expect(page.getByRole('alert')).toContainText('világkiállítást');
-  await page.getByRole('checkbox', { name: /Komárom-Esztergom megye látnivalói/ }).uncheck();
-  await page.getByRole('checkbox', { name: /Bence idegenvezetői jegyzete/ }).check();
-  await shot(page, '06-lezaras');
-  await page.getByRole('button', { name: 'Vádirat benyújtása' }).click();
-  await expect(page.getByText('Ügy lezárva.')).toBeVisible();
-  await expect(page.getByText(/1851-es londoni világkiállításon/).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Eredménylap megnyitása' }).click();
+  await closeCase(page, true);
 
   const results = page.getByTestId('results');
   await expect(results).toBeVisible();
   // K6: döntés 2. próbára (5) + bizonyíték (5) − 1 tipp (2) = 8; a többi 5 × 15 = 75; záró: 10 + 30/2 = 25 → 108
   await expect(page.locator('.score-num')).toHaveText('108');
-  await expect(page.getByTestId('result-regio')).toContainText('108 / 130 pont • lezárva');
+  await expect(page.getByTestId('result-karacsony')).toContainText('108 / 130 pont • lezárva');
   await shot(page, '07-eredmenylap');
   await noHorizontalScroll(page);
 
@@ -146,7 +155,7 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
 
   await expect(page.getByTestId('certificate')).toHaveCount(0);
   await page.getByLabel('Teljes név').fill('Kovács Ádám');
-  await page.getByLabel('Osztály').fill('13.T');
+  await page.getByLabel('Osztály').fill('10.B');
   const cert = page.getByTestId('certificate');
   await expect(cert).toBeVisible();
   await expect(cert).toContainText('108 / 130 pont');
@@ -182,7 +191,7 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
     await restart.click();
     await expect(page.getByRole('alert')).toContainText('előbb töltsd le');
     await page.getByRole('button', { name: 'Igen, újrakezdem' }).click();
-    await expect(page.getByRole('button', { name: /^A hamis kalauz/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Az összekevert kiállítás/ })).toBeVisible();
   }
   expect(errors).toEqual([]);
 });
@@ -191,17 +200,8 @@ test('hibátlan játékút: 130 pont', async ({ page }) => {
   test.setTimeout(180_000);
   await start(page);
   await solveAll(page);
-  await page.getByTestId('go-korrektura').click();
-  await page.getByTestId('open-final').click();
-  await page.waitForTimeout(600);
-  await page.locator('label.option', { hasText: 'az 1867-es párizsi világkiállításon' }).click();
-  await page.getByRole('button', { name: 'Ez a hamis bejegyzés' }).click();
-  await page.getByRole('checkbox', { name: /Szórólap a herendi manufaktúrából/ }).check();
-  await page.getByRole('checkbox', { name: /Veszprém megye látnivalói/ }).check();
-  await page.getByRole('button', { name: 'Vádirat benyújtása' }).click();
-  await expect(page.getByText('Ügy lezárva.')).toBeVisible();
-  await page.getByRole('button', { name: 'Eredménylap megnyitása' }).click();
-  await expect(page.getByTestId('result-regio')).toContainText('130 / 130 pont • lezárva');
+  await closeCase(page, false);
+  await expect(page.getByTestId('result-karacsony')).toContainText('130 / 130 pont • lezárva');
 });
 
 test('olvasássegítő: betűtípus és felolvasás működik', async ({ page }) => {
@@ -220,32 +220,32 @@ test('olvasássegítő: betűtípus és felolvasás működik', async ({ page })
 
 test('a mentés frissítés után helyreáll', async ({ page }) => {
   await start(page);
-  await chip(page, /^Szabó Réka/).click();
+  await chip(page, /^Fekete Márton/).click();
   await back(page);
-  await chip(page, /^Falitérkép/).click();
+  await chip(page, /^Vándortérkép/).click();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'A székesfehérvári Tourinform-iroda', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kiállítóterem – „A karácsony története”', level: 2 })).toBeVisible();
   await expect(page.getByRole('button', { name: /Bizonyítéktár/ })).toContainText('2');
-  await expect(chip(page, /Szabó Réka/)).toContainText('✓');
+  await expect(chip(page, /Fekete Márton/)).toContainText('✓');
 });
 
 test('sérült mentés: tájékoztatás és biztonságos újrakezdés', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('tempus-kozepdunantul.save.v1', '{sérült'));
+  await page.evaluate(() => localStorage.setItem('tempus-karacsony.save.v1', '{sérült'));
   await page.reload();
   await expect(page.getByRole('status')).toContainText('A mentés sérült volt');
-  await expect(page.getByRole('button', { name: /^A hamis kalauz/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Az összekevert kiállítás/ })).toBeVisible();
 });
 
-test('zárolt feladvány és a korrektúraterem nem érhető el idő előtt', async ({ page }) => {
+test('zárolt feladvány és a kurátori iroda nem érhető el idő előtt', async ({ page }) => {
   await start(page);
-  await openTask(page, 'K3');
+  await openTask(page, 'K5');
   await expect(page.getByText('Ez a feladvány még zárolt.')).toBeVisible();
   await back(page);
   await page.getByRole('button', { name: /Térkép|Helyszínek/ }).first().click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('li', { hasText: 'Korrektúra' })).toContainText('előbb oldd meg');
-  await expect(dialog.locator('li', { hasText: 'Korrektúra' }).getByRole('button', { name: 'Ugrás' })).toHaveCount(0);
+  await expect(dialog.locator('li', { hasText: 'kurátor irodája' })).toContainText('előbb oldd meg');
+  await expect(dialog.locator('li', { hasText: 'kurátor irodája' }).getByRole('button', { name: 'Ugrás' })).toHaveCount(0);
 });
 
 test('tanári nézet: megoldókulcs és fotók', async ({ page }) => {
@@ -253,9 +253,9 @@ test('tanári nézet: megoldókulcs és fotók', async ({ page }) => {
   await page.goto('/#tanar');
   const t = page.getByTestId('teacher');
   await expect(t).toBeVisible();
-  await expect(t).toContainText('Melyik fotó, melyik helyszín?');
-  await expect(t).toContainText('Tk. 7. fejezet: 7.1. táblázat');
-  await expect(t).toContainText('az 1867-es párizsi világkiállításon');
+  await expect(t).toContainText('Melyik kép, melyik tárgy?');
+  await expect(t).toContainText('Kiállítás: A vándortérkép');
+  await expect(t).toContainText('a Coca-Cola 1931-es reklámja');
   await shot(page, '10-tanari-nezet');
   await noHorizontalScroll(page);
 });
@@ -263,10 +263,10 @@ test('tanári nézet: megoldókulcs és fotók', async ({ page }) => {
 test('telefonon a vizsgálat felcsúszó panelben nyílik; minden érintési célpont elég nagy', async ({ page }) => {
   test.skip(!['mobil-360x800', 'iphone-390x844', 'fekvo-844x390'].includes(test.info().project.name), 'csak telefonos nézet');
   await start(page);
-  await page.getByTestId('hs-h-reka').tap();
+  await page.getByTestId('hs-h-marton').tap();
   const panel = page.getByTestId('panel');
   await expect(panel).toHaveClass(/sheet/);
-  await expect(panel).toContainText('feliratokat valaki összekeverte');
+  await expect(panel).toContainText('leszedte a feliratokat');
   await shot(page, '11-mobil-panel');
   await page.getByRole('button', { name: 'Panel bezárása' }).click({ position: { x: 20, y: 20 } });
   await expect(panel).not.toHaveClass(/sheet/);

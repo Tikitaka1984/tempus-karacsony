@@ -33,7 +33,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export const refText = (r: TextbookRef) => `Tk. 7. fejezet: ${r.page}`;
+export const refText = (r: TextbookRef) => `Kiállítás: ${r.page}`;
 
 export function Refs({ refs }: { refs?: TextbookRef[] }) {
   if (!refs?.length) return null;
@@ -43,7 +43,7 @@ export function Refs({ refs }: { refs?: TextbookRef[] }) {
 export function FictionTag({ fictional }: { fictional: boolean }) {
   return fictional
     ? <span className="tag tag-fiction">Játékbeli rekonstrukció</span>
-    : <span className="tag tag-book">Tankönyvi összefoglaló</span>;
+    : <span className="tag tag-book">Forrás-összefoglaló</span>;
 }
 
 /** Újrakezdés gyakorláshoz, megerősítéssel (a mostani eredmény és az igazolás adatai törlődnek). */

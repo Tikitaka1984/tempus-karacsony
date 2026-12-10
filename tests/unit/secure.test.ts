@@ -1,12 +1,12 @@
 import meta from '../../content/campaign.json';
-import regio from '../../content/regio/regio.json';
+import karacsony from '../../content/karacsony/karacsony.json';
 import { assemble, campaign as open, validateCampaign } from '../../src/engine/content';
 import { checkDecision, checkEvidence, checkFinalEvidence, evidenceCountOf, isFalseStatement } from '../../src/engine/rules';
 import { reveal, sealPack } from '../../src/engine/secure';
 import type { Puzzle } from '../../src/engine/types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const sealed = assemble(meta as any, [sealPack(regio)] as any);
+const sealed = assemble(meta as any, [sealPack(karacsony)] as any);
 const S = (id: string) => sealed.puzzles.find(p => p.id === id)!;
 
 /** Egy szabályos bizonyítéksor a nyílt tartalomból: a kötelezők, kiegészítve elfogadottakkal. */

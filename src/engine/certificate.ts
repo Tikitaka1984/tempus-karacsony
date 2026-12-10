@@ -11,7 +11,7 @@
  * Korlát: a kulcs a programkódban van, így egy programozásban jártas diák elvben
  * hamisíthatna. Elrettentésre és egyszerű ellenőrzésre szolgál, nem kriptográfiai védelem.
  */
-const SALT = 'TEMPUS-KozepDunantul|igazolas|v1';
+const SALT = 'TEMPUS-Karacsony|igazolas|v1';
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 86_400_000;

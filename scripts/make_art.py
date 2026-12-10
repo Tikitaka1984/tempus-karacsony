@@ -1,4 +1,4 @@
-"""TEMPUS – Közép-Dunántúl: illusztrációk színezett nyomat modorában (a TEMPUS-sorozat stílusa).
+"""TEMPUS – A karácsony története: illusztrációk színezett nyomat modorában (a TEMPUS-sorozat stílusa).
 Tusvonal, satírozás, vízfestékes színezés papíron. Futtatás: python3 scripts/make_art.py
 A hotspotok helye a content/ fájlokban van (x, y %); az alakok ehhez igazodnak (talppont y≈760)."""
 import math, os, random, re
@@ -300,6 +300,10 @@ P = {
     'polgar':     dict(kind='dress20', coat='#3a5a7a', collar='#efe8d6', female=True, hair='#6b4a2a', hat='cloche', hatcol='#5a3a4a', gesture='hold', prop='basket'),
     'honved':     dict(kind='uniform', coat='#6b6a45', trousers='#5f5d3e', boots=True, hat='peaked', hair='#5a3a22', gesture='point'),
     'ugyved':     dict(kind='frock', coat='#1e1e24', vest='#3a3a44', trousers='#2a2a30', glasses=True, mustache=True, hair='#8a8a86', gesture='hold', prop='book'),
+    'eva':        dict(kind='frock', coat='#5a1f24', vest='#efe6d0', trousers='#2a2a30', female_head=True, hair='#8a8a8a', glasses=True, gesture='hold', prop='paper', tie='#c8a24a', lanyard='#8b1e1e'),
+    'marton':     dict(kind='frock', coat='#6a6a5a', vest='#d8d0bc', trousers='#3a3a3e', hair='#5a4030', beard=True, gesture='hold', prop='paper', tie='#2f4f5f'),
+    'lili':       dict(kind='dress20', coat='#1f5a3a', collar='#f3ead2', female=True, hair='#8a4a22', gesture='point', lanyard='#8b1e1e'),
+    'gyula':      dict(kind='frock', coat='#4a3a2a', vest='#c8b896', trousers='#3a3228', hair='#d8d8d8', beard=True, glasses=True, gesture='down', cane=True),
     'anna':       dict(kind='frock', coat='#2f4f5f', vest='#e8e0cc', trousers='#2a3640', female_head=True, hair='#6b3a22', gesture='hold', prop='paper', tie='#2f4f5f', lanyard='#2f7a6a'),
     'reka':       dict(kind='dress20', coat='#7a4a3a', collar='#efe8d6', female=True, hair='#2a2420', gesture='down', prop='camera'),
     'bence':      dict(kind='frock', coat='#4a5a3a', vest='#d8d0bc', trousers='#3a4a5e', hair='#3a2a1e', beard=True, gesture='point', tie='#8a3a2a', lanyard='#2f7a6a'),
@@ -540,6 +544,52 @@ def iroda():
     b.append(three(['reka', 'bence', 'clara']))
     scene('iroda.svg', 'A székesfehérvári Tourinform-iroda: falitérkép, rendezvénynaptár, könyvespolc, prospektusállvány, termékvitrin és pult, előtte három szereplő', 'SZÉKESFEHÉRVÁR · TOURINFORM-IRODA · NAPJAINKBAN', ''.join(b))
 
+def keret(x, y, w, h, inner, fill='#efe3c4'):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#8a6a2a" stroke="{INK}" stroke-width="2.6"/>'
+            f'<rect x="{x+10}" y="{y+10}" width="{w-20}" height="{h-20}" fill="{fill}" stroke="{INK}" stroke-width="1.2"/>' + inner)
+
+def kiallitas():
+    b = [f'<rect x="26" y="26" width="1548" height="614" fill="#3a2a2a"/>']
+    b.append(f'<rect x="26" y="26" width="1548" height="614" fill="url(#hatchH)" opacity="0.18"/>')
+    # fényfüzér a mennyezet alatt
+    b.append(f'<path d="M26 60 Q300 110 560 60 Q800 110 1040 60 Q1300 110 1574 60" stroke="#2a2a20" stroke-width="2" fill="none"/>')
+    b.append(''.join(f'<circle cx="{x}" cy="{60 + 40 * abs(((x - 26) % 520) / 520 - 0.5) * -1 + 20}" r="6" fill="{["#f2d26a", "#e8584a", "#7ac08a"][k % 3]}" opacity="0.95"/>' for k, x in enumerate(range(60, 1560, 60))))
+    # tabló: Róma (22%, 22%)
+    b.append(keret(250, 110, 210, 180, f'<path d="M290 270 L290 170 L420 170 L420 270 M280 170 L355 130 L430 170" stroke="{INK2}" stroke-width="3" fill="none"/><path d="M310 270 L310 180 M335 270 L335 180 M375 270 L375 180 M400 270 L400 180" stroke="{INK2}" stroke-width="5"/><text x="355" y="160" font-family="Georgia, serif" font-size="16" text-anchor="middle" fill="{INK}">ROMA</text>'))
+    # vándortérkép középen (50%, 22%)
+    b.append(keret(610, 90, 380, 230, f'<path d="M650 280 C680 200 700 160 760 150 C800 120 860 140 900 120 C940 130 960 170 950 210 C930 250 880 290 820 280 C760 300 700 300 650 280Z" fill="#e3d7a8" stroke="{INK2}" stroke-width="1.6"/>'
+                 + ''.join(f'<circle cx="{x}" cy="{y}" r="6" fill="{RED}" stroke="{INK}" stroke-width="1"/>' for x, y in ((720, 180), (790, 240), (870, 170), (930, 260), (760, 150))), '#d9e6e2'))
+    # középkori tárló (78%, 22%) – kis betlehem
+    b.append(keret(1140, 110, 220, 180, f'<path d="M1190 270 L1190 200 L1250 160 L1310 200 L1310 270Z" fill="#8a6a42" stroke="{INK}" stroke-width="2"/><ellipse cx="1250" cy="250" rx="22" ry="9" fill="#e8d8a0" stroke="{INK}" stroke-width="1.2"/><circle cx="1250" cy="150" r="7" fill="#f2d26a"/>', '#2a2420'))
+    # karácsonyfa balra (9%, 50%) – „19. századi” vitrin mellé
+    b.append(f'<path d="M144 250 L80 420 L208 420Z M144 330 L60 540 L228 540Z" fill="#2f5a3a" stroke="{INK}" stroke-width="2.4"/><rect x="132" y="540" width="24" height="40" fill="#5a3a1e" stroke="{INK}" stroke-width="2"/><path d="M144 230 l8 18 -18 -11 h20 l-18 11z" fill="#f2d26a" stroke="{INK}" stroke-width="1"/>'
+             + ''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{c}" stroke="{INK}" stroke-width="1"/>' for x, y, c in ((120, 380, '#c8302a'), (170, 400, '#f2d26a'), (100, 500, '#f2d26a'), (150, 470, '#c8302a'), (195, 515, '#3a6a9a'), (140, 300, '#3a6a9a'))))
+    # tárlók a pulton: 19. sz. vitrin (36%, 52%) és naptárvitrin (64%, 52%)
+    b.append(ground(640, '#4a3428'))
+    b.append(f'<rect x="250" y="500" width="1100" height="30" fill="#2a1e1a" stroke="{INK}" stroke-width="2"/>')
+    for cx, lab in ((576, 'XIX. SZ.'), (1024, 'NAPTÁRAK')):
+        b.append(f'<rect x="{cx-70}" y="420" width="140" height="80" fill="#cfdcd8" stroke="{INK}" stroke-width="2.4" opacity="0.92"/><rect x="{cx-60}" y="450" width="120" height="40" fill="#efe3c4" stroke="{INK}" stroke-width="1.2"/>'
+                 f'<text x="{cx}" y="476" font-family="Georgia, serif" font-size="15" text-anchor="middle" fill="{INK}">{lab}</text><path d="M{cx-60} 430 L{cx-30} 495" stroke="#ffffff" stroke-width="6" opacity="0.5"/>')
+    # ajándékhozók tablója jobbra (92%, 48%)
+    b.append(keret(1400, 250, 160, 260, ''.join(f'<rect x="{1418 + (k % 2) * 66}" y="{272 + (k // 2) * 76}" width="56" height="64" fill="{c}" stroke="{INK}" stroke-width="1.2"/>' for k, c in enumerate(['#c8302a', '#2f5a3a', '#3a6a9a', '#c8a24a', '#8a4a6a', '#5a6a3a']))))
+    # újságkivágás a padon (64%, 68%) – külön tárgy
+    b.append(f'<rect x="980" y="590" width="90" height="40" fill="#5a3a1e" stroke="{INK}" stroke-width="2"/>' + doc_sheet(990, 560, 70, 46, -5, 4, 'NEWS', '#f6efdc'))
+    b.append(three(['marton', 'lili', 'gyula']))
+    scene('kiallitas.svg', 'Múzeumi kiállítóterem karácsonyi díszben: fényfüzér, római tabló, vándortérkép, középkori tárló betlehemmel, karácsonyfa, két vitrin, ajándékhozók tablója és három szereplő', 'VÁROSI MÚZEUM · „A KARÁCSONY TÖRTÉNETE” · MEGNYITÓ ELŐTT', ''.join(b))
+
+def katalogus():
+    b = [f'<rect x="26" y="26" width="1548" height="614" fill="#ddd2b8"/>']
+    for k in range(3):
+        x = 140 + k * 480
+        b.append(f'<rect x="{x}" y="80" width="360" height="230" fill="#1f2a3a" stroke="{INK}" stroke-width="3"/><path d="M{x+180} 80 L{x+180} 310 M{x} 195 L{x+360} 195" stroke="{INK}" stroke-width="2"/>'
+                 + ''.join(f'<circle cx="{x + 30 + j * 47}" cy="{110 + (j * 37) % 180}" r="2.5" fill="#ffffff"/>' for j in range(7)))
+    b.append(ground(560, '#a88a62'))
+    b.append(f'<path d="M180 520 L1420 520 L1500 640 L100 640Z" fill="#7a5a3a" stroke="{INK}" stroke-width="2.6"/>')
+    for k in range(5):
+        b.append(doc_sheet(240 + k * 230, 470 + (k % 2) * 16, 170, 120, (k - 2) * 3, 6, ['KATALÓGUS', '336', '1223', '1818', '1843'][k], '#f6efdc'))
+    b.append(f'<circle cx="1330" cy="520" r="30" fill="none" stroke="{RED}" stroke-width="5"/><path d="M1350 540 L1390 580" stroke="{INK}" stroke-width="8"/>')
+    scene('katalogus.svg', 'Kurátori iroda téli estén: hosszú asztalon a kiállítási katalógus kinyomtatott oldalai és nagyító', 'A KURÁTOR IRODÁJA · A KATALÓGUS VÉGSŐ ELLENŐRZÉSE', ''.join(b))
+
 def korrektura():
     b = [f'<rect x="26" y="26" width="1548" height="614" fill="#ddd2b8"/>']
     for k in range(3):
@@ -571,14 +621,15 @@ NAMES = {'titkar': 'Fazekas Ödön', 'tudosito': 'Claire Dubois', 'terkepesz': '
          'tiszt': 'Kelemen Ákos', 'banktiszt': 'Rosta Endre', 'tanito': 'Juhász Ilona', 'jegyzo': 'Pintér Lajos', 'gazda': 'Kis Bálint',
          'munkanelk': 'Horváth Jenő', 'penztaros': 'Szőke Margit', 'ujsagiro': 'Dénes Pál', 'szaksz': 'Major Teréz', 'mernok': 'Lukács Béla',
          'polgar': 'Nagy Ilona', 'honved': 'Takács Gyula', 'ugyved': 'Dr. Kertész Pál', 'livia': 'Livia',
-         'anna': 'Kertész Anna', 'reka': 'Szabó Réka', 'bence': 'Molnár Bence', 'clara': 'Clara Hoffmann'}
-PORTRAITS = ['anna', 'reka', 'bence', 'clara']
+         'anna': 'Kertész Anna', 'reka': 'Szabó Réka', 'bence': 'Molnár Bence', 'clara': 'Clara Hoffmann',
+         'eva': 'Dr. Kovács Éva', 'marton': 'Fekete Márton', 'lili': 'Szabó Lili', 'gyula': 'Horváth Gyula'}
+PORTRAITS = ['eva', 'marton', 'lili', 'gyula']
 
 def portraits():
     for k in PORTRAITS:
         portrait(k, f'{NAMES[k]} portréja')
 
-ALL = ['iroda', 'korrektura', 'portraits']
+ALL = ['kiallitas', 'katalogus', 'portraits']
 if __name__ == '__main__':
     import sys
     os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)

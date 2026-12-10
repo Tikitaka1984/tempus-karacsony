@@ -1,14 +1,15 @@
-"""TEMPUS – Közép-Dunántúl: A hamis kalauz – a tartalom forrása (turisztikai nyomozós feladat, 13. évfolyam).
+"""TEMPUS – A karácsony története: a kiállítás titka – a tartalom forrása (osztályfőnöki óra, bármely évfolyam).
 A játék a content/*.json fájlokat olvassa; ezeket ez a szkript állítja elő:
     python3 scripts/content_src.py && node scripts/make_maps.mjs
-Forrás: „7. Közép-Dunántúl régió” – tankönyvi fejezet képekkel (a tanár saját anyaga), különösen a 7.1–7.4. táblázat,
-a „Jó tudni”, az „Érdekesség” és a „Szakmai párbeszéd” keretes részek. A tankönyvi tartalmat saját szavakkal foglaljuk
-össze. A szereplők és a „fiktív” jelölésű iratok kitaláltak, de a fejezet tényeihez igazodnak.
-A fotók a fejezet képei (Wikimedia Commons, szabad licenc), átméretezve; a szerzők listája a forrásoknál szerepel."""
+Ellenőrzött források (a játék forráslistájában is): Britannica (Philocalian Calendar, Saturnalia), Victoria and Albert Museum
+(az első karácsonyi képeslap), UNESCO Ausztria (Csendes éj), National Army Museum és Britannica (az 1647-es angliai tilalom),
+Imperial War Museum (az 1914-es karácsonyi fegyverszünet), a Coca-Cola Company történeti oldala (Sundblom-féle Mikulás, 1931),
+Bálint Sándor: Ünnepi kalendárium (Szent Miklós), Lukács László: A karácsonyfa elterjedése (Agria 42, 2006) és az evangelisch.de
+cikke Wichern adventi koszorújáról. A szereplők kitaláltak; a tárgyfeliratok és jegyzetek a források tényeit foglalják össze."""
 import json, os
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-TK = lambda *parts: [{'book': 'TK', 'page': p} for p in parts]
+R = lambda *parts: [{'book': 'TK', 'page': p} for p in parts]
 
 def C(i, t, img=None):
     c = {'id': i, 'text': t}
@@ -19,220 +20,229 @@ def wit(i, name, role, portrait, lines, gives=None):
     w = {'id': i, 'name': name, 'role': role, 'portrait': f'assets/portraits/{portrait}.svg', 'fictional': True, 'lines': lines}
     if gives: w['givesEvidence'] = gives
     return w
-def ev(i, title, short, text, fictional=False, refs=None):
-    e = {'id': i, 'title': title, 'short': short, 'text': text, 'sourceId': 's-jatek' if fictional else 's-tk', 'fictional': fictional}
+REFS = {
+    'E-roma': R('Philocalus-naptár (Britannica)', 'Saturnalia (Britannica)'), 'E-terkep': R('A vándortérkép'),
+    'E-kozepkor': R('Szent Miklós (Bálint Sándor: Ünnepi kalendárium)', 'Greccio, 1223 (Britannica)'),
+    'E-fa': R('A karácsonyfa elterjedése (Lukács László, Agria 42)', 'Windsor, 1848 (Illustrated London News)'),
+    'E-xix': R('Csendes éj (UNESCO Ausztria)', 'Wichern adventi koszorúja', 'Az első karácsonyi képeslap (V&A)'),
+    'E-naptar': R('Julián- és Gergely-naptár'), 'E-ajandek': R('Ajándékhozók Európában'),
+}
+def ev(i, title, short, text, src='s-forras', fictional=False, refs=None):
+    e = {'id': i, 'title': title, 'short': short, 'text': text, 'sourceId': src if not fictional else 's-jatek', 'fictional': fictional}
+    refs = refs or REFS.get(i)
     if refs: e['textbookRefs'] = refs
     return e
-def pz(i, typ, title, prompt, topic, req_ev, req_pz, body, accepted, refs, hints, expl, wrong, ev_prompt, ev_wrong, count=None, must=None):
-    p = {'id': i, 'sceneId': 'iroda', 'type': typ, 'title': title, 'prompt': prompt, 'topic': topic,
-         'requiresEvidence': req_ev, 'requiresPuzzles': req_pz, **body, 'wrongFeedback': wrong,
-         'evidencePrompt': ev_prompt, 'evidenceAccepted': accepted, 'evidenceWrongFeedback': ev_wrong,
-         'hints': hints, 'explanation': expl, 'textbookRefs': refs}
-    if count: p['evidenceCount'] = count
-    if must: p['evidenceMustInclude'] = must
-    return p
+def pz(i, typ, title, prompt, topic, req_ev, req_pz, body, accepted, refs, hints, expl, wrong, ev_prompt, ev_wrong):
+    return {'id': i, 'sceneId': 'kiallitas', 'type': typ, 'title': title, 'prompt': prompt, 'topic': topic,
+            'requiresEvidence': req_ev, 'requiresPuzzles': req_pz, **body, 'wrongFeedback': wrong,
+            'evidencePrompt': ev_prompt, 'evidenceAccepted': accepted, 'evidenceWrongFeedback': ev_wrong,
+            'hints': hints, 'explanation': expl, 'textbookRefs': refs}
 
 PUZZLE_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6']
 
 chapter = {
-    'id': 'regio', 'title': 'A hamis kalauz', 'eraLabel': 'Közép-Dunántúl', 'seal': 'KDT',
-    'gateText': 'Fejér, Veszprém és Komárom-Esztergom megye látnivalói, termékei és rendezvényei',
-    'startSceneId': 'iroda',
+    'id': 'karacsony', 'title': 'Az összekevert kiállítás', 'eraLabel': 'A karácsony története', 'seal': '★',
+    'gateText': 'A december 25-i ünneptől a betlehemen, a karácsonyfán és a képeslapon át a mai Mikulásig',
+    'startSceneId': 'kiallitas',
     'finalCase': {
-        'id': 'ZARO-KALAUZ', 'title': 'A hamis bejegyzés',
-        'prompt': 'A nyomdába készülő kalauz öt bejegyzéséből egy hamis. Melyik?',
+        'id': 'ZARO-KATALOGUS', 'title': 'A hamis katalógusbejegyzés',
+        'prompt': 'A kiállítási katalógus öt kiemelt bejegyzéséből egy hamis. Melyik?',
         'statements': [
-            C('a', 'Székesfehérvár a királyok városa: a középkori magyar királyok többségét itt koronázták, sokukat itt is temették el.'),
-            C('b', 'A herendi porcelánmanufaktúrát 1826-ban alapították; Viktória királynő az 1867-es párizsi világkiállításon aranyérmet nyert mintából rendelt étkészletet.'),
-            C('c', 'A tatai vár több mint 600 éves vízivár az Öreg-tó partján; télen vadludak ezrei pihennek a tavon.'),
-            C('d', 'A vértesszőlősi előember-telepen találták meg Samu, a mintegy 300 ezer éves előember nyakszirtcsontját.'),
-            C('e', 'A Bory-várat Bory Jenő szobrász-építész 1923-tól haláláig, 1959-ig építette, tervrajz nélkül.')],
-        'falseStatementId': 'b',
+            C('a', 'A karácsony december 25-i ünneplésének legkorábbi írásos nyoma Rómából, 336-ból való.'),
+            C('b', 'Az első élő betlehemet Assisi Szent Ferenc rendezte meg 1223-ban, az itáliai Greccióban.'),
+            C('c', 'A „Csendes éj” először 1818 szentestéjén csendült fel az ausztriai Oberndorfban.'),
+            C('d', 'A piros ruhás, fehér szakállú Mikulás alakját a Coca-Cola 1931-es reklámja találta ki.'),
+            C('e', 'Az első nyomtatott karácsonyi képeslapot 1843-ban, Londonban adták ki Henry Cole megbízásából.')],
+        'falseStatementId': 'd',
         'evidencePrompt': 'Válassz ki pontosan két bizonyítékot, amely cáfolja a hamis bejegyzést!',
-        'evidenceCount': 2, 'evidenceMustInclude': ['E-herend'], 'evidenceAlsoRelevant': ['E-parbeszed', 'E-veszprem'],
-        'wrongFeedback': 'Ezt a bejegyzést az iroda anyagai alátámasztják. Keresd azt, amelyik ellentmond valamelyik iratnak.',
-        'evidenceWrongFeedback': 'A herendi szórólap kell, mellé pedig egy olyan irat, amely ugyanazt a világkiállítást említi.',
-        'hints': ['Nézd meg alaposan az évszámokat és a helyszíneket: melyik bejegyzésben szerepel világkiállítás?',
-                  'A szórólap és az idegenvezető jegyzete szerint a herendi minta 1851-ben, Londonban nyert aranyérmet.'],
-        'explanation': 'A herendi porcelánmanufaktúrát 1826-ban Stingl Vince alapította, később Fischer Mór vezette. A gyár hírnevét az 1851-es londoni világkiállítás alapozta meg: a kínai ihletésű, pillangókkal és virágzó ágakkal díszített minta aranyérmet nyert, és Viktória királynő ebből rendelt étkészletet windsori kastélyába – ezért nevezik Viktória-mintának. A párizsi 1867-es évszám hamis.',
-        'correctedRecord': 'A herendi porcelánmanufaktúrát 1826-ban alapították; Viktória királynő az 1851-es londoni világkiállításon aranyérmet nyert mintából rendelt étkészletet windsori kastélyába (Viktória-minta).',
-        'textbookRefs': TK('7.3. táblázat (Herend)', 'Szakmai párbeszéd (Herend)')
+        'evidenceCount': 2, 'evidenceMustInclude': ['E-nast'], 'evidenceAlsoRelevant': ['E-ujsag', 'E-leltar'],
+        'wrongFeedback': 'Ezt a bejegyzést a kiállítás tárgyai és feliratai alátámasztják. Keresd azt, amelyik ellentmond valamelyiknek.',
+        'evidenceWrongFeedback': 'Lili jegyzete kell a 19. századi rajzokról, mellé pedig egy irat, amely szintén a piros ruhás Mikulás eredetéről szól.',
+        'hints': ['Melyik bejegyzés állít olyat, ami egy 19. századi rajzon már látható?',
+                  'Thomas Nast már az 1860-as évektől rajzolta a Mikulást, és ő öltöztette pirosba – jóval a Coca-Cola előtt.'],
+        'explanation': 'A Coca-Cola nem találta ki a piros ruhás Mikulást. Thomas Nast amerikai rajzoló az 1860-as évektől közel harminc évig rajzolta a Harper’s Weekly számára, és a kabátját barnáról pirosra változtatta; az 1881-es „Merry Old Santa Claus” rajzon már piros ruhában, fehér szakállal látható. Haddon Sundblom 1931-től festett Coca-Cola-reklámjai csak egységesítették és világszerte elterjesztették ezt a képet – ezt maga a vállalat is elismeri.',
+        'correctedRecord': 'A piros ruhás, fehér szakállú Mikulás képét a 19. században Thomas Nast rajzai formálták meg; a Coca-Cola 1931-től Haddon Sundblom festményeivel csak egységesítette és világszerte elterjesztette.',
+        'textbookRefs': R('Thomas Nast és a Mikulás', 'A Coca-Cola és a Mikulás (1931)')
     }
 }
 
 scenes = [
-    {'id': 'iroda', 'chapterId': 'regio', 'title': 'A székesfehérvári Tourinform-iroda', 'eraLabel': 'Székesfehérvár, napjainkban', 'era': 'talpra',
-     'image': 'assets/scenes/iroda.svg',
-     'imageAlt': 'Illusztráció a Tourinform-iroda belsejéről: középen falitérkép, balra rendezvénynaptár és prospektusállvány, jobbra könyvespolc és termékvitrin, elöl a pult és három szereplő.',
-     'intro': 'Holnap nyomdába megy az új Közép-Dunántúl kalauz, de valaki hibás adatokat csempészett bele. Az iroda falán, polcain és a pulton minden ott van, amivel ellenőrizheted. Beszélj a kollégákkal és a betérő turistával is!',
+    {'id': 'kiallitas', 'chapterId': 'karacsony', 'title': 'Kiállítóterem – „A karácsony története”', 'eraLabel': 'Városi Múzeum, a megnyitó előtti este', 'era': 'jobbra',
+     'image': 'assets/scenes/kiallitas.svg',
+     'imageAlt': 'Illusztráció a karácsonyi díszbe öltöztetett kiállítóteremről: fényfüzér, római tabló, vándortérkép, középkori tárló betlehemmel, karácsonyfa, két vitrin, ajándékhozók tablója, a padon újságkivágás, elöl három szereplő.',
+     'intro': 'Holnap nyílik „A karácsony története” kiállítás, de valaki összekeverte a képek feliratait, és egy hamis állítást is becsempészett a katalógusba. A teremben minden ott van, amivel rendet tehetsz. Beszélj a restaurátorral, a tárlatvezetővel és a nyugdíjas tanár úrral is!',
      'requires': [],
      'hotspots': [
-         hs('h-reka', 22, 64, 'Szabó Réka, a kalauz fotósa', type='witness', witnessId='w-reka'),
-         hs('h-bence', 50, 64, 'Molnár Bence, idegenvezető', type='witness', witnessId='w-bence'),
-         hs('h-clara', 78, 64, 'Clara Hoffmann, német turista', type='witness', witnessId='w-clara'),
-         hs('h-terkep', 50, 22, 'Falitérkép', type='evidence', evidenceId='E-terkep',
-            description='A régió nagy falitérképe: a három megye, a megyeszékhelyek, a hegységek és a tavak.'),
-         hs('h-naptar', 22, 20, 'Rendezvénynaptár a faliújságon', type='evidence', evidenceId='E-rendezvenyek',
-            description='A faliújságra tűzött lapok a régió nagy rendezvényeit mutatják be.'),
-         hs('h-polc', 78, 20, 'Könyvespolc', type='evidence', evidenceId='E-tortenet',
-            description='A polcon helytörténeti kötetek; egy könyvjelző a két „királyi” városról szóló résznél.'),
-         hs('h-allvany', 9, 50, 'Prospektusállvány', type='evidence', evidenceId='E-fejer',
-            description='A legfelső polcon a Fejér megyei látnivalók összefoglaló füzete.'),
-         hs('h-mappa', 36, 52, 'Kék mappa a pulton', type='evidence', evidenceId='E-veszprem',
-            description='A mappában a Veszprém megyei látnivalók táblázata, a kalauz kéziratából kinyomtatva.'),
-         hs('h-laptop', 64, 52, 'Laptop a pulton', type='evidence', evidenceId='E-komarom',
-            description='A laptopon nyitva a Komárom-Esztergom megyei fejezet kézirata.'),
-         hs('h-vitrin', 92, 48, 'Termékvitrin', type='evidence', evidenceId='E-termekek',
-            description='A vitrinben a régió termékei: borok, herendi porcelán, kékfestő anyag – mindegyik mellett kis ismertető kártya.')]},
-    {'id': 'korrektura', 'chapterId': 'regio', 'title': 'Korrektúra – a kalauz végső ellenőrzése', 'eraLabel': 'Székesfehérvár, a nyomdai leadás előtt', 'era': 'jobbra',
-     'image': 'assets/scenes/korrektura.svg',
-     'imageAlt': 'Illusztráció a korrektúrateremről: hosszú asztalon a kalauz kinyomtatott oldalai, piros pecsét és nagyító.',
-     'intro': 'Minden feladványt megoldottál. Az asztalon ott a kalauz öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.',
+         hs('h-marton', 22, 64, 'Fekete Márton, restaurátor', type='witness', witnessId='w-marton'),
+         hs('h-lili', 50, 64, 'Szabó Lili, tárlatvezető', type='witness', witnessId='w-lili'),
+         hs('h-gyula', 78, 64, 'Horváth Gyula, nyugdíjas történelemtanár', type='witness', witnessId='w-gyula'),
+         hs('h-roma', 22, 20, 'Római tabló', type='evidence', evidenceId='E-roma',
+            description='Tabló az ókori Rómáról: téli ünnepek és a december 25-i dátum első nyoma.'),
+         hs('h-terkep', 50, 22, 'Vándortérkép', type='evidence', evidenceId='E-terkep',
+            description='Nagy térkép a karácsonyi szokások „útjáról”, piros pontokkal.'),
+         hs('h-tarlo', 78, 20, 'Középkori tárló', type='evidence', evidenceId='E-kozepkor',
+            description='A tárlóban kis betlehem és egy Szent Miklóst ábrázoló kép másolata.'),
+         hs('h-fa', 9, 45, 'Karácsonyfa', type='evidence', evidenceId='E-fa',
+            description='A fa melletti kártya a karácsonyfa történetét meséli el.'),
+         hs('h-xix', 36, 52, 'Vitrin: XIX. század', type='evidence', evidenceId='E-xix',
+            description='A vitrinben adventi koszorú, kotta és egy régi képeslap másolata.'),
+         hs('h-naptar', 64, 52, 'Vitrin: naptárak', type='evidence', evidenceId='E-naptar',
+            description='Régi naptárak: miért nem mindenhol december 25-én van karácsony?'),
+         hs('h-tablo', 92, 42, 'Az ajándékhozók tablója', type='evidence', evidenceId='E-ajandek',
+            description='Hat kép arról, ki hozza az ajándékot Európa különböző országaiban.'),
+         hs('h-ujsag', 64, 67, 'Újságkivágás a padon', type='evidence', evidenceId='E-ujsag',
+            description='Egy kivágott cikk a Coca-Cola és a Mikulás kapcsolatáról.')]},
+    {'id': 'katalogus', 'chapterId': 'karacsony', 'title': 'A kurátor irodája – a katalógus ellenőrzése', 'eraLabel': 'Városi Múzeum, éjfél előtt', 'era': 'talpra',
+     'image': 'assets/scenes/katalogus.svg',
+     'imageAlt': 'Illusztráció a kurátori irodáról: téli éjszaka az ablakokban, az asztalon a katalógus kinyomtatott oldalai és nagyító.',
+     'intro': 'Minden feladványt megoldottál. Az asztalon a katalógus öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.',
      'requires': PUZZLE_IDS, 'closesChapter': True, 'hotspots': []}
 ]
 
 witnesses = [
-    wit('w-reka', 'Szabó Réka', 'fotós, a kalauz képszerkesztője', 'reka', [
-        'Én fényképeztem a kalauzt. A képek megvannak, de a feliratokat valaki összekeverte – most nem tudom, melyik fotó hol készült.',
-        'Néhány támpont: a Bory-vár tornyos, szobrokkal teli „szobor-vár”, Gorsiumban római kori romok és oszlopok állnak, Sümeg vára sziklacsúcson áll.',
-        'A zirci apátság barokk templomhomlokzat, a tatai vár a tó partján áll, Tatabányán pedig egy hatalmas bronz madárszobor magasodik a Kő-hegy peremén.',
-        'Itt a fotóarchívum listája a helyszínek leírásával. Segíts párosítani!'], gives='E-fotoarchivum'),
-    wit('w-bence', 'Molnár Bence', 'idegenvezető', 'bence', [
-        'Székesfehérvárt a királyok városának hívják: a középkori királyok többségét itt koronázták, sokukat itt is temették el.',
-        'Veszprém a királynék városa: a veszprémi püspökök koronázták meg a királynékat, és a hagyomány Gizella királynéhoz köti a püspökséget.',
-        'Herendre minden csoporttal elmegyek. Felírtam magamnak, mit mondok ott a világkiállításról – tessék, nézd meg a jegyzetemet!'], gives='E-parbeszed'),
-    wit('w-clara', 'Clara Hoffmann', 'német turista, családjával utazik', 'clara', [
-        'Guten Tag! A családommal egy hétig maradunk a régióban, és rendezvényekre is szeretnénk eljutni.',
-        'Tegnap Herenden jártunk, a manufaktúrában. A pillangós mintájú porcelán gyönyörű volt! Hoztam onnan egy szórólapot.',
-        'A szórólapon a gyár története is benne van. Odaadom, nekem már megvan a katalógus.'], gives='E-herend'),
+    wit('w-marton', 'Fekete Márton', 'restaurátor', 'marton', [
+        'Este még minden kép a helyén volt. Reggelre valaki leszedte a feliratokat – most hat kép áll felirat nélkül.',
+        'Itt a leltáram: mindegyik tárgyat leírtam, csak a sorszámok keveredtek össze. Ebből ki lehet találni, melyik kép melyik.',
+        'Egyet elárulok: van köztük egy 354-es római naptárlap, egy Giotto-freskó másolata, és egy régi amerikai rajz egy pipázó Mikulásról.'], gives='E-leltar'),
+    wit('w-lili', 'Szabó Lili', 'tárlatvezető, egyetemista', 'lili', [
+        'Holnap én vezetem az első csoportot. A Mikulásról szóló részt már meg is írtam – tessék, itt a jegyzetem!',
+        'A gyerekek mindig megkérdezik, hogy igaz-e: a Coca-Cola találta ki a piros ruhás Mikulást? A jegyzetemben benne a válasz.',
+        'A térképen azt is megmutatom, hol született egy-egy szokás: Rómától Londonig.'], gives='E-nast'),
+    wit('w-gyula', 'Horváth Gyula', 'nyugdíjas történelemtanár, látogató', 'gyula', [
+        'Negyven évig tanítottam történelmet. Tudja, a karácsony körül rengeteg a legenda – néha nehéz szétválasztani a tényektől.',
+        'Az ember azt hinné, hogy Cromwell egymaga tiltotta be a karácsonyt, vagy hogy Luther állította az első karácsonyfát. Hát nem egészen így volt!',
+        'Felírtam magamnak néhány esetet. Vigye csak, hátha segít.'], gives='E-tevhit'),
 ]
 
 evidence = [
-    ev('E-terkep', 'A régió falitérképe', 'Megyék, megyeszékhelyek, tájak',
-       'Közép-Dunántúl három megyéje: Fejér (székhelye Székesfehérvár), Komárom-Esztergom (székhelye Tatabánya) és Veszprém (székhelye Veszprém). '
-       'A Bakony a régió nyugati részén, Veszprém megyében húzódik; Zirc a Bakony szívében, Veszprémtől északra fekszik. Pápa a Bakony nyugati előterében, a Kisalföld peremén van. '
-       'Komárom a Duna partján, a régió északi határán, Tatabánya a Vértes és a Gerecse között, az M1-es autópálya mentén. Székesfehérvár a Velencei-tótól nyugatra, az M7-es mellett; Dunaújváros a Duna partján, a régió keleti szélén.',
-       refs=TK('7.1. ábra', '7.1–7.4. fejezetrész')),
-    ev('E-fotoarchivum', 'A kalauz fotóarchívuma', 'A fotók helyszínei leírással (felirat nélkül)',
-       'Réka listája a helyszínekről: Bory-vár – tervrajz nélkül épült, tornyos, szobrokkal díszített „szobor-vár” Székesfehérváron. Gorsium – római kori város romjai Tácon (fórum, utca, oszlopok). '
-       'Sümeg vára – a város fölé magasodó sziklacsúcson álló vár. Zirc – a ciszterci apátság barokk temploma. Tatai vár – vízivár az Öreg-tó partján. Turul-emlékmű – bronz madárszobor Tatabányán, a Kő-hegy peremén.',
-       fictional=True, refs=TK('7.6., 7.7., 7.13., 7.17., 7.20., 7.22. ábra')),
-    ev('E-fejer', 'Fejér megye látnivalói', 'A 7.2. táblázat összefoglalója',
-       'Székesfehérvár: Nemzeti Emlékhely (a koronázó bazilika romjai), Országalma, barokk belváros, Bory-vár. Tác: Gorsium–Herculia római kori romjai. '
-       'Velencei-tó: Agárd, Gárdony, Velence üdülőövezete; Pákozd – az 1848-as csata emlékhelye. Martonvásár: Brunszvik-kastély, Beethoven-emlékmúzeum. Mór: Móri borvidék (ezerjó), Csókakő vára. Alcsútdoboz: arborétum.',
-       refs=TK('7.2. táblázat')),
-    ev('E-veszprem', 'Veszprém megye látnivalói', 'A 7.3. táblázat összefoglalója',
-       'Veszprém: Várnegyed a Szent Mihály-székesegyházzal és a Gizella-kápolnával. Sümeg: a sziklacsúcson álló vár. Somló: bazalt tanúhegy, a Somlói borvidék (juhfark). '
-       'Pápa: Esterházy-kastély, Kékfestő Múzeum. Magyarpolány: tornácos házak, passiójáték. Herend: porcelánmanufaktúra (1826; az 1851-es londoni világkiállításon aranyérmet nyert a Viktória-minta). '
-       'Zirc: ciszterci apátság. Bakonybél: Szent Mauríciusz-monostor, Pannon Csillagda.',
-       refs=TK('7.3. táblázat')),
-    ev('E-komarom', 'Komárom-Esztergom megye látnivalói', 'A 7.4. táblázat összefoglalója',
-       'Tata: több mint 600 éves vízivár az Öreg-tó partján; télen vadludak ezrei pihennek a tavon. Komárom: Monostori Erőd, a Habsburg Birodalom erődrendszerének része; Brigetio római légióstábora Szőnyben. '
-       'Tatabánya: Turul-emlékmű (Donáth Gyula, 1907), Szelim-lyuk. Vértesszőlős: előember-telep – itt találták meg Samu, a mintegy 300 ezer éves előember nyakszirtcsontját. Majk: kamalduli remeteség.',
-       refs=TK('7.4. táblázat')),
-    ev('E-termekek', 'A termékvitrin ismertető kártyái', 'Borvidékek és helyi hagyományok',
-       'Móri borvidék – jelképe az ezerjó. Somlói borvidék – a bazalt tanúhegy lejtőin, jellegzetes fajtája a juhfark. Herend – világhírű porcelán. Pápa – kékfestés, működő kékfestő műhely. '
-       'Magyarpolány – nemzetközileg ismert passiójáték a Kálvária-dombon. Bakonybél – a Pannon Csillagda, a csillagturizmus központja (a Bakony fényszennyezése csekély).',
-       refs=TK('A régió turisztikai termékei', '7.3. táblázat')),
-    ev('E-rendezvenyek', 'A rendezvénynaptár', 'A 7.1. táblázat rendezvényei időponttal',
-       'Floralia, Tác – tavasszal, a Gorsium Régészeti Parkban. Tatai Patara Történelmi Fesztivál – nyár elején, júniusban. Királyi Napok, Székesfehérvár – augusztusban, Szent István ünnepe körül. '
-       'Móri Bornapok – ősszel, októberben. Tatai Vadlúd Sokadalom – novemberben, az Öreg-tavon telelő vadludak tiszteletére. (Az időpontok évenként változhatnak.)',
-       refs=TK('7.1. táblázat')),
-    ev('E-tortenet', 'Helytörténeti kötet: a két „királyi” város', 'Királyok városa és királynék városa',
-       'Székesfehérvár a királyok városa: koronázó- és temetkezőhely, a középkori királyok többségét itt koronázták. Veszprém a királynék városa: püspöksége Szent István idejében jött létre, '
-       'a veszprémi püspökök koronázták meg a magyar királynékat; a Várnegyed a Szent Mihály-székesegyházzal és a Gizella-kápolnával áll. 2023-ban Veszprém a Balaton-felvidékkel együtt Európa Kulturális Fővárosa volt.',
-       refs=TK('Jó tudni (7.1. és 7.3.)', '7.3. táblázat')),
-    ev('E-herend', 'Szórólap a herendi manufaktúrából', 'A gyár rövid története',
-       'Herendi Porcelánmanufaktúra – alapítva 1826-ban (Stingl Vince), később Fischer Mór vezette. Az 1851-es londoni világkiállításon aranyérmet nyert a kínai ihletésű, pillangós-virágos minta; '
-       'Viktória királynő ebből rendelt étkészletet windsori kastélyába – ez a Viktória-minta. A látogatók a gyártást is megnézhetik; a Porcelánmúzeum 1964 óta működik.',
-       fictional=True, refs=TK('7.3. táblázat (Herend)')),
-    ev('E-parbeszed', 'Bence idegenvezetői jegyzete', 'Mit mondok Herenden?',
-       'Herend: megismerjük a porcelánkészítés folyamatát, megnézzük a Porcelánmúzeumot. Alapítás: 1826. A hírnevet az 1851-es londoni világkiállítás hozta: a pillangókkal és virágzó ágakkal díszített minta aranyérmet nyert, '
-       'Viktória királynő ebből rendelt étkészletet a windsori kastélyba.',
-       fictional=True, refs=TK('Szakmai párbeszéd (Herend)')),
+    ev('E-roma', 'Római tabló', 'Téli ünnepek és december 25. az ókori Rómában',
+       'A Saturnalia Saturnus isten ünnepe volt december 17-én, később december 23-ig tartó ünnepséggé bővült. Aurelianus császár 274-ben emelte birodalmi rangra a Legyőzhetetlen Nap (Sol Invictus) kultuszát. '
+       'A karácsony december 25-i ünneplésének legkorábbi írásos nyoma a 354-ben összeállított római naptárgyűjteményben (Philocalus-naptár) maradt fenn: eszerint a római egyház 336-ban már ezen a napon ünnepelt. '
+       'Ugyanez a naptár december 25-ét a Legyőzhetetlen Nap születésnapjaként is jelöli. A kutatók ma is vitatják, mennyire függ össze a két ünnep.'),
+    ev('E-terkep', 'A vándortérkép jelmagyarázata', 'Hol született egy-egy szokás?',
+       'Betlehem – Júdea, a Földközi-tenger keleti partvidékén, Jeruzsálemtől délre. Róma – Itália közepén, a Tiberis partján. Myra – Kis-Ázsia déli partján, a mai Törökországban (Demre). '
+       'Oberndorf – Salzburg mellett, a Salzach folyó partján, a mai Ausztriában. Hamburg – Észak-Németországban, az Elba torkolatvidékén. London – a Temze partján, Angliában.'),
+    ev('E-kozepkor', 'A középkori tárló felirata', 'Szent Miklós és az első betlehem',
+       'Myrai Szent Miklós a kis-ázsiai Myra püspöke volt a 4. században; december 6-án emlékezünk rá. A legenda szerint titokban, az ablakon át ajándékozott – innen ered a Mikulás-napi ajándékozás. '
+       'Assisi Szent Ferenc 1223 karácsonyán Greccióban, egy barlangban rendezte meg az első élő betlehemet, jászollal, ökörrel és szamárral. Giotto ezt a jelenetet festette meg Assisiben.'),
+    ev('E-fa', 'Kártya a karácsonyfa mellett', 'A karácsonyfa útja',
+       'A feldíszített karácsonyfa a 16. században a német nyelvterületen, főleg protestáns családok körében terjedt el. Az a történet, hogy Luther Márton állította az első gyertyás fát, csak hagyomány, bizonyíték nincs rá. '
+       'Angliában Viktória királynő és Albert herceg tette divatossá: 1848-ban egy képes újság rajzot közölt a windsori kastély karácsonyfájáról. '
+       'Magyarországon a hagyomány szerint Brunszvik Teréz állított elsőként karácsonyfát 1824-ben; a kutatás szerint 1828-ban már biztosan állt fa az általa alapított krisztinavárosi óvodában.'),
+    ev('E-xix', 'A XIX. századi vitrin feliratai', 'Csendes éj, adventi koszorú, képeslap',
+       'A „Csendes éj” szövegét Joseph Mohr írta 1816-ban; Franz Xaver Gruber zenésítette meg, és 1818. december 24-én csendült fel először az ausztriai Oberndorfban. '
+       'Az adventi koszorút Johann Hinrich Wichern találta ki 1839-ben Hamburgban, az általa vezetett gyermekotthonban: egy kocsikeréken minden nap újabb gyertyát gyújtottak. '
+       'Az első nyomtatott karácsonyi képeslapot Henry Cole megbízásából John Callcott Horsley rajzolta 1843-ban, Londonban; ezer példányban adták ki.'),
+    ev('E-naptar', 'A naptárvitrin felirata', 'Miért van több karácsony?',
+       'A nyugati egyházak a Gergely-naptár szerint december 25-én ünneplik a karácsonyt. A keleti egyházak egy része – például az orosz ortodox egyház – a régi Julián-naptár december 25-ét tartja, '
+       'ez ma a Gergely-naptár szerinti január 7-re esik. Január 6., vízkereszt (a háromkirályok ünnepe) sok országban az ajándékozás napja is.'),
+    ev('E-ajandek', 'Az ajándékhozók tablója', 'Ki hozza az ajándékot?',
+       'Magyarország: szenteste a Jézuska; december 6-án a Mikulás. Olaszország: január 6-án a Befana, a jóságos öregasszony. Spanyolország: január 5-ről 6-ra virradó éjjel a háromkirályok. '
+       'Hollandia: december 5-én este Sinterklaas. Oroszország: szilveszterkor Gyed Moroz (Fagy apó). Egyesült Államok: december 24-ről 25-re virradó éjjel Santa Claus. '
+       'Ausztriában és Bajorországban a Krampusz nem ajándékot hoz, hanem a rossz gyerekeket ijesztgeti.'),
+    ev('E-ujsag', 'Újságkivágás: „Ki öltöztette pirosba a Mikulást?”', 'A Coca-Cola és a Mikulás',
+       'A cikk szerint a Coca-Cola 1931-ben bízta meg Haddon Sundblom festőt, hogy Mikulás-képeket fessen a reklámjaihoz; ezek évtizedekig jelentek meg, és világszerte egységesítették a kövér, mosolygós, piros ruhás Mikulás képét. '
+       'A cikk idézi a vállalat saját közlését is: a Mikulás már jóval Sundblom előtt is piros kabátban jelent meg.', fictional=True),
+    ev('E-leltar', 'Márton leltára', 'A hat kép leírása (sorszám nélkül)',
+       'A leltár tételei: 354-es római naptár decemberi lapja – a hónap alakja körül latin felirat. Giotto freskója – Szent Ferenc a grecciói betlehemnél, szerzetesek és hívek körében. '
+       'Az első nyomtatott karácsonyi képeslap (1843) – család koccint az asztalnál, alatta „A Merry Christmas” felirat. Viktória és Albert karácsonyfája (1848) – metszet a windsori kastély gyertyás fájával. '
+       'Thomas Nast rajza (1881) – pipázó, fehér szakállú Mikulás piros ruhában, játékokkal. A Csendes éj-kápolna – kicsi, kerek, hagymakupolás kápolna egy dombon, Oberndorfban.', fictional=True),
+    ev('E-nast', 'Lili tárlatvezetői jegyzete', 'Thomas Nast és a piros ruhás Mikulás',
+       'Thomas Nast amerikai rajzoló az 1860-as évektől közel 30 évig rajzolta a Mikulást a Harper’s Weekly számára. Ő tette kövérré és jókedvűvé, és a kabátját barnáról pirosra változtatta. '
+       'Az 1881-es „Merry Old Santa Claus” rajzon már piros ruhában, fehér szakállal látható – fél évszázaddal a Coca-Cola reklámjai előtt. A kiállításon ez a rajz is szerepel.', fictional=True),
+    ev('E-tevhit', 'Horváth tanár úr jegyzete', 'Tévhitek és tények',
+       'Angliában 1647-ben a parlament – nem Cromwell egymaga – rendeletben eltörölte a karácsony megünneplését; a tilalom 1660-ig tartott. '
+       '1914 karácsonyán a nyugati front egyes szakaszain brit és német katonák spontán fegyverszünetet tartottak, és a senki földjén találkoztak. '
+       'A Saturnalia nem december 25-én volt, hanem december 17-én kezdődött. Hogy Luther Márton állította volna az első karácsonyfát, arra nincs bizonyíték.', fictional=True),
 ]
 
 def puzzles():
     P = []
-    P.append(pz('K1', 'map', 'Hol van a térképen?', 'A kalauz térképéről lemaradtak a helynevek. Keresd meg a településeket a vaktérképen! (Több pont van, mint helynév.)', 'Topográfia',
+    P.append(pz('K1', 'order', 'Az idővonal', 'A kiállítás idővonaláról lehullottak az évszámok. Állítsd időrendbe az eseményeket, a legkorábbitól!', 'Időrend',
+        ['E-roma'], [],
+        {'items': [C('aurelianus', 'Aurelianus birodalmi rangra emeli a Legyőzhetetlen Nap kultuszát'), C('roma336', 'Rómában már december 25-én ünneplik a karácsonyt'),
+                   C('greccio', 'Szent Ferenc élő betlehemet rendez Greccióban'), C('csendes', 'Először csendül fel a „Csendes éj”'),
+                   C('koszoru', 'Wichern elkészíti az első adventi koszorút'), C('kepeslap', 'Megjelenik az első nyomtatott karácsonyi képeslap')],
+         'solution': ['aurelianus', 'roma336', 'greccio', 'csendes', 'koszoru', 'kepeslap'], 'orderLabel': 'időrend'},
+        ['E-roma', 'E-kozepkor', 'E-xix'], R('A karácsony története – idővonal'),
+        ['Két esemény az ókorban, egy a középkorban, három a 19. században történt.',
+         'A 19. századi hármas: 1818 (Csendes éj), 1839 (adventi koszorú), 1843 (képeslap).'],
+        'Aurelianus és a Legyőzhetetlen Nap (274) – a december 25-i karácsony első római nyoma (336) – Szent Ferenc grecciói betlehemje (1223) – a „Csendes éj” bemutatója (1818) – Wichern adventi koszorúja (1839) – az első nyomtatott karácsonyi képeslap (1843).',
+        'Vesd össze a sorrendet a tablók és vitrinek évszámaival!',
+        'Melyik bizonyítékkal igazolod az időrendet?', 'A római tabló, a középkori tárló vagy a XIX. századi vitrin felirata kell.'))
+    P.append(pz('K2', 'match', 'Melyik kép, melyik tárgy?', 'A hat képről lekerültek a feliratok. Párosítsd a képeket a tárgyakkal! (Két felirat felesleges.)', 'Képfelismerés',
+        ['E-leltar'], [],
+        {'left': [C('f1', '1. kép', 'naptar354'), C('f2', '2. kép', 'greccio'), C('f3', '3. kép', 'kepeslap'),
+                  C('f4', '4. kép', 'windsor'), C('f5', '5. kép', 'nast'), C('f6', '6. kép', 'oberndorf')],
+         'right': [C('r-naptar', 'A 354-es római naptár decemberi lapja'), C('r-greccio', 'Giotto freskója a grecciói betlehemről'),
+                   C('r-kepeslap', 'Az első nyomtatott karácsonyi képeslap (1843)'), C('r-windsor', 'Viktória és Albert karácsonyfája (1848)'),
+                   C('r-nast', 'Thomas Nast Mikulás-rajza (1881)'), C('r-oberndorf', 'A Csendes éj-kápolna, Oberndorf'),
+                   C('r-koszoru', 'Wichern adventi koszorúja'), C('r-truce', 'Katonák a senki földjén, 1914')],
+         'solution': {'f1': 'r-naptar', 'f2': 'r-greccio', 'f3': 'r-kepeslap', 'f4': 'r-windsor', 'f5': 'r-nast', 'f6': 'r-oberndorf'}},
+        ['E-leltar', 'E-xix', 'E-fa'], R('A kiállítás képei'),
+        ['Keresd a jellegzetes részleteket: latin felirat, szerzetesek, koccintó család, gyertyás fa a királyi családdal, pipázó Mikulás, hagymakupolás kápolna.',
+         'A koccintó családos képen angol felirat is olvasható; a metszeten a királyi pár áll a fa mellett.'],
+        'A római naptár decemberi lapja (1) latin feliratos hónapalak; Giotto freskója (2) Szent Ferencet mutatja a grecciói betlehemnél; az első képeslapon (3) család koccint; a windsori metszeten (4) Viktória és Albert áll a gyertyás fa mellett; Nast rajzán (5) pipázó, piros ruhás Mikulás látható; a Csendes éj-kápolna (6) kerek, hagymakupolás épület. Az adventi koszorú és a fegyverszünet felirata felesleges volt.',
+        'Nézd meg újra Márton leltárát és a képek jellegzetes részleteit!',
+        'Melyik bizonyítékkal igazolod a párosítást?', 'Márton leltára, a XIX. századi vitrin vagy a karácsonyfa melletti kártya kell.'))
+    P.append(pz('K3', 'map', 'Hol született a szokás?', 'A vándortérképről lemaradtak a helynevek. Keresd meg a helyszíneket a vaktérképen! (Több pont van, mint helynév.)', 'Topográfia',
         ['E-terkep'], [],
-        {'map': 'assets/maps/kozepdunantul.svg', 'mapId': 'kozepdunantul',
+        {'map': 'assets/maps/europa.svg', 'mapId': 'europa',
          'markers': [
-             {'id': 'p1', 'label': '1', 'lon': 17.91, 'lat': 47.093}, {'id': 'p2', 'label': '2', 'lon': 18.20, 'lat': 47.373},
-             {'id': 'p3', 'label': '3', 'lon': 18.41, 'lat': 47.19}, {'id': 'p4', 'label': '4', 'lon': 17.28, 'lat': 46.98},
-             {'id': 'p5', 'label': '5', 'lon': 18.12, 'lat': 47.74}, {'id': 'p6', 'label': '6', 'lon': 18.94, 'lat': 46.96},
-             {'id': 'p7', 'label': '7', 'lon': 17.47, 'lat': 47.33}, {'id': 'p8', 'label': '8', 'lon': 18.40, 'lat': 47.585},
-             {'id': 'p9', 'label': '9', 'lon': 17.87, 'lat': 47.26}],
-         'items': [C('fehervar', 'Székesfehérvár'), C('veszprem', 'Veszprém'), C('tatabanya', 'Tatabánya'), C('papa', 'Pápa'), C('komarom', 'Komárom'), C('zirc', 'Zirc')],
-         'solution': {'fehervar': 'p3', 'veszprem': 'p1', 'tatabanya': 'p8', 'papa': 'p7', 'komarom': 'p5', 'zirc': 'p9'}},
-        ['E-terkep'], TK('7.1. ábra', '1. feladat'),
-        ['Komárom a Duna partján, a régió északi határán fekszik; Tatabánya tőle délkeletre, a hegyek között.',
-         'Zirc Veszprémtől északra, a Bakony belsejében van; Pápa a régió nyugati szélén. Székesfehérvár a Velencei-tótól nyugatra.'],
-        'Székesfehérvár (3) a Velencei-tótól nyugatra, Veszprém (1) a Bakony déli peremén, Zirc (9) tőle északra, a Bakony szívében; Pápa (7) a régió nyugati szélén, Komárom (5) a Duna partján, Tatabánya (8) a Vértes és a Gerecse között. Az elterelő pontok: Mór (2), Sümeg (4) és Dunaújváros (6).',
-        'Vesd össze a pontokat a falitérkép leírásával!',
-        'Melyik bizonyíték alapján azonosítottad a településeket?', 'A falitérkép kell.'))
-    P.append(pz('K2', 'match', 'Melyik fotó, melyik helyszín?', 'Réka fotóiról lekerültek a feliratok. Párosítsd a fotókat a helyszínekkel! (Két helyszínnév felesleges.)', 'Képfelismerés',
-        ['E-fotoarchivum'], [],
-        {'left': [C('f1', '1. fotó', 'bory'), C('f2', '2. fotó', 'gorsium'), C('f3', '3. fotó', 'sumeg'),
-                  C('f4', '4. fotó', 'zirc'), C('f5', '5. fotó', 'tata'), C('f6', '6. fotó', 'turul')],
-         'right': [C('r-bory', 'Bory-vár, Székesfehérvár'), C('r-gorsium', 'Gorsium, Tác'), C('r-sumeg', 'Sümegi vár'),
-                   C('r-zirc', 'Ciszterci apátság, Zirc'), C('r-tata', 'Tatai vár'), C('r-turul', 'Turul-emlékmű, Tatabánya'),
-                   C('r-papa', 'Esterházy-kastély, Pápa'), C('r-monostor', 'Monostori Erőd, Komárom')],
-         'solution': {'f1': 'r-bory', 'f2': 'r-gorsium', 'f3': 'r-sumeg', 'f4': 'r-zirc', 'f5': 'r-tata', 'f6': 'r-turul'}},
-        ['E-fotoarchivum', 'E-fejer', 'E-veszprem', 'E-komarom'], TK('7.6., 7.7., 7.13., 7.17., 7.20., 7.22. ábra'),
-        ['Keresd a feltűnő jegyeket: római romok, sziklacsúcs, tó, bronz madár, tornyos „szobor-vár”, barokk templomhomlokzat.',
-         'A vízparti vár Tatán áll, a madárszobor Tatabányán; a barokk kéttornyú templom Zircen van.'],
-        'A Bory-vár (1) tornyos, szobrokkal díszített „szobor-vár”; Gorsium (2) római kori romváros Tácon; Sümeg vára (3) sziklacsúcson áll; a zirci ciszterci apátság (4) barokk templom; a tatai vár (5) vízivár az Öreg-tó partján; a Turul-emlékmű (6) bronz madárszobor Tatabányán. A pápai kastély és a komáromi erőd felesleges volt.',
-        'Nézd meg újra Réka listáját és a fotókon a jellegzetes részleteket!',
-        'Melyik bizonyítékkal igazolod a párosítást?', 'Réka fotóarchívuma vagy valamelyik megye látnivaló-táblázata kell.'))
-    P.append(pz('K3', 'classify', 'Melyik megyében van?', 'A kalauz megyénként mutatja be a látnivalókat. Sorold be őket a megfelelő megyébe!', 'Megyék és látnivalók',
-        ['E-fejer'], ['K1'],
-        {'items': [C('gorsium', 'Gorsium–Herculia romjai'), C('marton', 'Brunszvik-kastély, Martonvásár'), C('csokako', 'Csókakő vára'),
-                   C('herend', 'Herendi Porcelánmanufaktúra'), C('somlo', 'Somló-hegy'), C('bakonybel', 'Szent Mauríciusz-monostor, Bakonybél'),
-                   C('monostor', 'Monostori Erőd'), C('majk', 'Kamalduli remeteség, Majk')],
-         'categories': [C('fejer', 'Fejér megye'), C('veszprem', 'Veszprém megye'), C('komarom', 'Komárom-Esztergom megye')],
-         'solution': {'gorsium': 'fejer', 'marton': 'fejer', 'csokako': 'fejer', 'herend': 'veszprem', 'somlo': 'veszprem', 'bakonybel': 'veszprem', 'monostor': 'komarom', 'majk': 'komarom'}},
-        ['E-fejer', 'E-veszprem', 'E-komarom'], TK('7.2. táblázat', '7.3. táblázat', '7.4. táblázat'),
-        ['A Bakonyhoz kötődő helyek Veszprém megyében vannak; a Duna-parti erőd és a Vértes északi oldala Komárom-Esztergom megye.',
-         'Csókakő a Vértes nyugati oldalán, Mór közelében áll – ez még Fejér megye; Majk Oroszlány mellett, Komárom-Esztergom megyében van.'],
-        'Fejér megye: Gorsium (Tác), a martonvásári Brunszvik-kastély és Csókakő vára. Veszprém megye: Herend, a Somló és Bakonybél. Komárom-Esztergom megye: a komáromi Monostori Erőd és a majki kamalduli remeteség.',
-        'Vesd össze a besorolást a megyei látnivaló-táblázatokkal!',
-        'Melyik bizonyítékkal igazolod a besorolást?', 'Valamelyik megye látnivaló-táblázata kell.'))
-    P.append(pz('K4', 'match', 'Mi a híre?', 'Clara azt kérdezi, mi a jellegzetessége az egyes településeknek. Párosítsd a településeket a hozzájuk tartozó termékkel, hagyománnyal! (Egy leírás felesleges.)', 'Turisztikai termékek',
-        ['E-termekek'], [],
-        {'left': [C('mor', 'Mór'), C('somlo', 'Somló'), C('herend', 'Herend'), C('papa', 'Pápa'), C('polany', 'Magyarpolány'), C('bakonybel', 'Bakonybél')],
-         'right': [C('r-ezerjo', 'Borvidék, amelynek jelképe az ezerjó'), C('r-juhfark', 'Bazalt tanúhegy borvidéke, jellegzetes fajtája a juhfark'),
-                   C('r-porcelan', 'Világhírű porcelánmanufaktúra'), C('r-kekfesto', 'Kékfestő múzeum és működő műhely'),
-                   C('r-passio', 'Nemzetközileg ismert passiójáték a Kálvária-dombon'), C('r-csillag', 'Csillagvizsgáló, a csillagturizmus központja'),
-                   C('r-travertino', 'Fehér édesvízi mészkő (travertínó) kőbányái')],
-         'solution': {'mor': 'r-ezerjo', 'somlo': 'r-juhfark', 'herend': 'r-porcelan', 'papa': 'r-kekfesto', 'polany': 'r-passio', 'bakonybel': 'r-csillag'}},
-        ['E-termekek', 'E-veszprem'], TK('A régió turisztikai termékei', '7.2. és 7.3. táblázat'),
-        ['A két borvidék közül az egyik vulkáni tanúhegyen van – ott a juhfark a jellegzetes fajta.',
-         'Bakonybélben a sötét égbolt a vonzerő; a kékfestés Pápához kötődik. A travertínó Süttőhöz tartozik, nem szerepel a települések között.'],
-        'Mór – Móri borvidék (ezerjó); Somló – bazalt tanúhegy, juhfark; Herend – porcelán; Pápa – kékfestés; Magyarpolány – passiójáték; Bakonybél – Pannon Csillagda, csillagturizmus. A travertínó a süttői kőbányákhoz tartozik.',
-        'Olvasd el újra a vitrin ismertető kártyáit!',
-        'Melyik bizonyítékkal igazolod a párosítást?', 'A termékvitrin kártyái vagy a Veszprém megyei táblázat kell.'))
-    P.append(pz('K5', 'order', 'A rendezvénynaptár', 'Clara családja egész évben járná a régió rendezvényeit. Állítsd a rendezvényeket naptári sorrendbe, az év elejétől!', 'Rendezvényturizmus',
-        ['E-rendezvenyek'], [],
-        {'items': [C('floralia', 'Floralia, Tác'), C('patara', 'Tatai Patara Történelmi Fesztivál'), C('kiralyi', 'Királyi Napok, Székesfehérvár'),
-                   C('bornap', 'Móri Bornapok'), C('vadlud', 'Tatai Vadlúd Sokadalom')],
-         'solution': ['floralia', 'patara', 'kiralyi', 'bornap', 'vadlud'], 'orderLabel': 'naptári sorrend'},
-        ['E-rendezvenyek'], TK('7.1. táblázat'),
-        ['Tavasz – június – augusztus – október – november: ehhez rendeld a rendezvényeket!',
-         'A Királyi Napok Szent István ünnepéhez kötődik; a vadludak télen pihennek a tatai Öreg-tavon.'],
-        'Floralia (tavasszal, Gorsium) – Tatai Patara (június) – Királyi Napok (augusztus, Szent István ünnepe körül) – Móri Bornapok (október) – Tatai Vadlúd Sokadalom (november). Az időpontok évenként változhatnak, ezért a kalauz csak a hónapot vagy az évszakot közli.',
-        'Vesd össze a sorrendet a faliújság lapjaival!',
-        'Melyik bizonyíték alapján állítottad fel a sorrendet?', 'A rendezvénynaptár kell.'))
-    P.append(pz('K6', 'choice', 'A királynék városa', 'Clara a „királynék városában” szeretne fotózni. Melyik kép készült ott?', 'Királyi városok',
-        ['E-tortenet'], ['K2'],
-        {'choices': [C('veszprem', 'A kép', 'veszprem'), C('emlekhely', 'B kép', 'emlekhely'), C('papa', 'C kép', 'papa'), C('monostor', 'D kép', 'monostor')],
-         'solution': 'veszprem'},
-        ['E-tortenet', 'E-veszprem'], TK('Jó tudni (7.1. és 7.3.)', '7.3. táblázat'),
-        ['A királynék városa nem azonos a királyok városával: a királynékat egy püspökség főpapjai koronázták.',
-         'A királynék városa Veszprém: keresd a Várnegyed templomát! A romkert Székesfehérváron, a királyok városában van.'],
-        'A királynék városa Veszprém: a veszprémi püspökök koronázták meg a magyar királynékat, és a hagyomány Gizella királynéhoz köti a püspökség létrejöttét. Az A kép a Várnegyedet mutatja a Szent Mihály-székesegyházzal. A B kép a székesfehérvári Nemzeti Emlékhely, vagyis a koronázó bazilika romkertje – az a királyok városában van. A C kép a pápai Esterházy-kastély, a D kép a komáromi Monostori Erőd.',
-        'Nézd meg újra a helytörténeti kötetet: melyik város a királyoké, és melyik a királynéké?',
-        'Melyik bizonyítékkal igazolod a döntést?', 'A helytörténeti kötet vagy a Veszprém megyei táblázat kell.'))
+             {'id': 'p1', 'label': '1', 'lon': 30.0, 'lat': 36.26}, {'id': 'p2', 'label': '2', 'lon': 2.35, 'lat': 48.86},
+             {'id': 'p3', 'label': '3', 'lon': 12.94, 'lat': 47.95}, {'id': 'p4', 'label': '4', 'lon': -0.13, 'lat': 51.51},
+             {'id': 'p5', 'label': '5', 'lon': 12.5, 'lat': 41.9}, {'id': 'p6', 'label': '6', 'lon': 19.94, 'lat': 50.06},
+             {'id': 'p7', 'label': '7', 'lon': 35.2, 'lat': 31.7}, {'id': 'p8', 'label': '8', 'lon': 23.73, 'lat': 37.98},
+             {'id': 'p9', 'label': '9', 'lon': 9.99, 'lat': 53.55}],
+         'items': [C('betlehem', 'Betlehem'), C('roma', 'Róma'), C('myra', 'Myra'), C('oberndorf', 'Oberndorf'), C('hamburg', 'Hamburg'), C('london', 'London')],
+         'solution': {'betlehem': 'p7', 'roma': 'p5', 'myra': 'p1', 'oberndorf': 'p3', 'hamburg': 'p9', 'london': 'p4'}},
+        ['E-terkep'], R('A vándortérkép'),
+        ['Betlehem a Földközi-tenger keleti partvidékén, Myra Kis-Ázsia déli partján van.',
+         'Oberndorf az Alpok északi peremén, Salzburg mellett; Hamburg Észak-Németországban, közel az Északi-tengerhez.'],
+        'Betlehem (7) a Földközi-tenger keleti partvidékén, Myra (1) Kis-Ázsia déli partján, Róma (5) Itália közepén, Oberndorf (3) Salzburg mellett, Hamburg (9) Észak-Németországban, London (4) a Temze partján. Az elterelő pontok: Párizs (2), Krakkó (6) és Athén (8).',
+        'Vesd össze a pontokat a vándortérkép jelmagyarázatával!',
+        'Melyik bizonyíték alapján azonosítottad a helyszíneket?', 'A vándortérkép jelmagyarázata kell.'))
+    P.append(pz('K4', 'match', 'Ki hozza az ajándékot?', 'A tablóról leestek a nevek. Párosítsd az országokat az ajándékhozóval! (Egy leírás felesleges.)', 'Szokások Európában',
+        ['E-ajandek'], [],
+        {'left': [C('hu', 'Magyarország'), C('it', 'Olaszország'), C('es', 'Spanyolország'), C('nl', 'Hollandia'), C('ru', 'Oroszország'), C('us', 'Egyesült Államok')],
+         'right': [C('r-jezuska', 'Szenteste a Jézuska'), C('r-befana', 'Január 6-án a Befana, a jóságos öregasszony'),
+                   C('r-kiralyok', 'Január 6-ra virradóra a háromkirályok'), C('r-sinterklaas', 'December 5-én este Sinterklaas'),
+                   C('r-moroz', 'Szilveszterkor Gyed Moroz (Fagy apó)'), C('r-santa', 'December 25-re virradóra Santa Claus'),
+                   C('r-krampusz', 'A Krampusz, aki a rossz gyerekeket ijesztgeti')],
+         'solution': {'hu': 'r-jezuska', 'it': 'r-befana', 'es': 'r-kiralyok', 'nl': 'r-sinterklaas', 'ru': 'r-moroz', 'us': 'r-santa'}},
+        ['E-ajandek'], R('Ajándékhozók Európában'),
+        ['Két ajándékhozó is január 6-hoz kötődik: az egyik egy öregasszony, a másik egy hármas csoport.',
+         'A Krampusz nem hoz ajándékot – ő a felesleges leírás. Sinterklaas holland, Gyed Moroz orosz.'],
+        'Magyarország – Jézuska; Olaszország – Befana (január 6.); Spanyolország – a háromkirályok (január 5–6.); Hollandia – Sinterklaas (december 5.); Oroszország – Gyed Moroz (szilveszter); Egyesült Államok – Santa Claus (december 24–25.). A Krampusz nem ajándékhozó.',
+        'Olvasd el újra az ajándékhozók tablóját!',
+        'Melyik bizonyítékkal igazolod a párosítást?', 'Az ajándékhozók tablója kell.'))
+    P.append(pz('K5', 'classify', 'Tény vagy legenda?', 'Horváth tanár úr szerint sok a legenda. Sorold be az állításokat: igazolt tény vagy legenda, tévhit?', 'Forráskritika',
+        ['E-tevhit'], ['K1'],
+        {'items': [C('parlament', 'Angliában 1647-ben a parlament eltörölte a karácsony megünneplését.'), C('cromwell', 'Cromwell egymaga tiltotta be a karácsonyt.'),
+                   C('truce', '1914 karácsonyán brit és német katonák a senki földjén találkoztak.'), C('saturnalia', 'A római Saturnalia december 25-én volt.'),
+                   C('miklos', 'Szent Miklós a kis-ázsiai Myra püspöke volt a 4. században.'), C('luther', 'Luther Márton állította az első gyertyás karácsonyfát.'),
+                   C('wichern', 'Az első adventi koszorú 1839-ben készült Hamburgban.'), C('brunszvik', 'Brunszvik Teréz 1824-es fája bizonyítottan az első magyarországi karácsonyfa.')],
+         'categories': [C('teny', 'Igazolt tény'), C('legenda', 'Legenda vagy tévhit')],
+         'solution': {'parlament': 'teny', 'cromwell': 'legenda', 'truce': 'teny', 'saturnalia': 'legenda', 'miklos': 'teny', 'luther': 'legenda', 'wichern': 'teny', 'brunszvik': 'legenda'}},
+        ['E-tevhit', 'E-fa', 'E-roma', 'E-kozepkor', 'E-xix'], R('Tévhitek és tények'),
+        ['Négy állítás tény, négy legenda. Figyelj a túlzó szavakra: „egymaga”, „bizonyítottan”.',
+         'Brunszvik Teréz 1824-es fája csak hagyomány; biztos adat 1828-ból van. A tilalmat a parlament hozta, nem Cromwell egyedül.'],
+        'Tény: az 1647-es angliai parlamenti tilalom, az 1914-es karácsonyi fegyverszünet, Szent Miklós myrai püspöksége és Wichern 1839-es koszorúja. Legenda vagy tévhit: hogy Cromwell egymaga tiltotta be a karácsonyt, hogy a Saturnalia december 25-én volt, hogy Luther állította az első gyertyás fát, és hogy Brunszvik Teréz 1824-es fája bizonyítottan az első volt (ez csak hagyomány; biztos adat 1828-ból van).',
+        'Vesd össze az állításokat a tanár úr jegyzetével és a feliratokkal – figyelj a túlzó szavakra!',
+        'Melyik bizonyítékkal igazolod a besorolást?', 'Horváth tanár úr jegyzete vagy valamelyik felirat (karácsonyfa, római tabló, középkori tárló, XIX. századi vitrin) kell.'))
+    P.append(pz('K6', 'choice', 'Miért január 7.?', 'Egy orosz család csak január 7-én tartja a karácsonyt. Mi ennek az oka?', 'Naptárak',
+        ['E-naptar'], ['K4'],
+        {'choices': [C('julian', 'Egyházuk a régi Julián-naptár december 25-ét ünnepli, ez ma január 7-re esik.'),
+                     C('vizkereszt', 'A karácsonyt összevonják a január 6-i vízkereszttel, és másnap tartják.'),
+                     C('moroz', 'Gyed Moroz szilveszterkor hozza az ajándékot, ezért egy héttel később ünnepelnek.'),
+                     C('saturnalia', 'A római Saturnalia befejező napjához igazodnak, ami január elejére esett.')],
+         'solution': 'julian'},
+        ['E-naptar'], R('Naptárak és ünnepek'),
+        ['Nézd meg a naptárvitrint: két különböző naptár szerepel rajta.',
+         'A Julián- és a Gergely-naptár ma 13 nap eltérésben van: december 25. + 13 nap = január 7.'],
+        'Az orosz ortodox egyház a régi Julián-naptár szerint tartja a karácsonyt december 25-én; a Julián-naptár ma 13 nappal jár a Gergely-naptár mögött, ezért ez a nap a mi naptárunkban január 7-re esik. Vízkereszt (január 6.) külön ünnep, a Saturnalia pedig decemberben volt.',
+        'Nézd meg újra a naptárvitrin feliratát!',
+        'Melyik bizonyítékkal igazolod a döntést?', 'A naptárvitrin felirata kell.'))
     return P
 
 def write(path, data):
@@ -248,28 +258,26 @@ def write(path, data):
                     m['x'], m['y'] = o['x'], o['y']
     json.dump(data, open(full, 'w'), ensure_ascii=False, indent=2)
 
-PHOTO_CREDITS = ('Fotók (Wikimedia Commons, átméretezve és körbevágva): Bory-vár – Oliv0, Élisabeth Clary, CC BY-SA 3.0; Gorsium – Sunion, CC BY-SA 3.0; '
-                 'Sümegi vár – Erdész Károly, CC BY-SA 3.0; Zirci apátság – Random photos 2000, CC0; Tatai vár – EtelkaCsilla, CC BY-SA 3.0; '
-                 'Turul-emlékmű – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; Veszprém, Szent Mihály-székesegyház – SNRTZ, CC BY-SA 4.0; '
-                 'Nemzeti Emlékhely, Székesfehérvár – Globetrotter19, CC BY-SA 3.0; Pápa, Esterházy-kastély – Pasztilla aka Attila Terbócs, CC BY-SA 4.0; '
-                 'Monostori Erőd – Szalay3, CC BY-SA 4.0.')
+PHOTO_CREDITS = ('Képek (Wikimedia Commons; körbevágva, átméretezve): a 354-es naptár decemberi lapja – Filocalus, közkincs; '
+                 'Giotto: A grecciói betlehem (Assisi, 1295 k.) – közkincs; John Callcott Horsley: az első karácsonyi képeslap (1843) – közkincs; '
+                 'J. L. Williams: A windsori kastély karácsonyfája (Illustrated London News, 1848) – közkincs; Thomas Nast: Merry Old Santa Claus (1881) – közkincs; '
+                 'A Csendes éj-kápolna, Oberndorf – High Contrast, CC BY 3.0 DE.')
 
 campaign = {
-    'id': 'tempus-kozepdunantul', 'version': '0.1.0', 'title': 'TEMPUS',
-    'subtitle': 'Közép-Dunántúl – a hamis kalauz (turisztikai nyomozás)',
-    'briefing': {'speaker': 'Anna, a Tourinform-iroda vezetője', 'portrait': 'assets/portraits/anna.svg', 'lines': [
-        'Szia, gyakornok! Jó, hogy itt vagy: holnap nyomdába megy az új Közép-Dunántúl kalauz, de valaki hibás adatokat csempészett bele.',
-        'A térképről lemaradtak a nevek, a fotók feliratai összekeveredtek, és a szövegben is van egy hamis bejegyzés. Neked kell rendbe tenned.',
-        'Minden, amire szükséged lehet, itt van az irodában: a falitérkép, a rendezvénynaptár, a könyvespolc, a prospektusok és a vitrin. Beszélj Rékával, Bencével és Clarával is!',
-        'Minden döntésedet bizonyítékkal támaszd alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhetsz.']},
+    'id': 'tempus-karacsony', 'version': '0.1.0', 'title': 'TEMPUS',
+    'subtitle': 'Karácsonyi különkiadás – a karácsony története',
+    'briefing': {'speaker': 'Éva, a kiállítás kurátora', 'portrait': 'assets/portraits/eva.svg', 'lines': [
+        'Jó estét! Örülök, hogy segít: holnap nyílik „A karácsony története” kiállításunk, de baj van.',
+        'Valaki leszedte a képek feliratait, összekeverte az idővonalat, és a katalógusba is becsempészett egy hamis állítást.',
+        'A teremben minden ott van, amire szüksége lehet: tablók, tárlók, vitrinek, a vándortérkép és az ajándékhozók tablója. Beszéljen Mártonnal, Lilivel és Horváth tanár úrral is!',
+        'Minden döntését bizonyítékkal támassza alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhet. Boldog karácsonyt!']},
     'sources': [
-        {'id': 's-tk', 'title': '„7. Közép-Dunántúl régió” – tankönyvi fejezet (a 13. évfolyamos turisztikai tananyag része), 7.1–7.4. táblázat és keretes részek',
-         'rights': 'A fejezet tartalma saját szavakkal összefoglalva, oktatási célra.', 'note': PHOTO_CREDITS},
-        {'id': 's-osm', 'title': 'Vaktérkép: Natural Earth 1:10 m (közkincs) megyehatár-, tó- és folyóadatai alapján, saját szerkesztés',
-         'rights': 'Natural Earth – közkincs (public domain).'},
+        {'id': 's-forras', 'title': 'Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja)',
+         'rights': 'A tények saját szavakkal összefoglalva, oktatási célra.', 'note': PHOTO_CREDITS},
+        {'id': 's-terkep', 'title': 'Vaktérkép: Natural Earth 1:50 m országhatárai (közkincs), saját szerkesztés', 'rights': 'Natural Earth – közkincs.'},
         {'id': 's-jatek', 'title': 'Játékbeli rekonstrukció', 'rights': 'A játék saját, fiktív szövege; nem valódi dokumentum.',
-         'note': 'A szereplők és a fiktív jelölésű iratok (szórólap, jegyzet, fotólista) kitaláltak, de a fejezet tényeihez igazodnak.'}]}
+         'note': 'A szereplők és a fiktív jelölésű iratok (leltár, jegyzetek, újságkivágás) kitaláltak, de az ellenőrzött források tényeit foglalják össze.'}]}
 
 json.dump(campaign, open(os.path.join(ROOT, 'content/campaign.json'), 'w'), ensure_ascii=False, indent=2)
-write('content/regio/regio.json', {'chapter': chapter, 'scenes': scenes, 'witnesses': witnesses, 'evidence': evidence, 'puzzles': puzzles()})
+write('content/karacsony/karacsony.json', {'chapter': chapter, 'scenes': scenes, 'witnesses': witnesses, 'evidence': evidence, 'puzzles': puzzles()})
 print('tartalom kész')

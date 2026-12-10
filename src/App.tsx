@@ -89,9 +89,9 @@ export default function App() {
   if (!s.briefingSeen) {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
-        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/iroda.svg')})` }} />
+        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/kiallitas.svg')})` }} />
         <div className="briefing-card">
-          <p className="eyebrow">TEMPUS • turisztikai nyomozás • 13. évfolyam</p>
+          <p className="eyebrow">TEMPUS • karácsonyi különkiadás • osztályfőnöki óra</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
           <Meander />

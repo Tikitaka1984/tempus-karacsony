@@ -81,16 +81,16 @@ export function Drawer({ kind, c, s, dispatch, onClose, onTeacher, onTravel }: P
       <Modal title={`Segítség – ${c.briefing.speaker.split(',')[0]}`} onClose={onClose}>
         <div className="witness">
           <img src={asset(c.briefing.portrait)} alt={`${c.briefing.speaker.split(',')[0]} portréja`} width={72} height={72} />
-          <p>„Itt vagyok, gyakornok. Így haladj:”</p>
+          <p>„Itt vagyok. Így haladj:”</p>
         </div>
         <ol>
           <li>Kattints a helyszín elemeire (vagy válaszd ki őket a kép alatti listából): beszélj a tanúkkal, vizsgáld meg a tárgyakat.</li>
           <li>A megszerzett bizonyítékokat a <strong>Bizonyítéktárban</strong> olvashatod el.</li>
           <li>A <strong>Nyomozási feladatok</strong> a szükséges bizonyítékok után nyílnak meg. Minden döntés után bizonyítékkal is alá kell támasztanod.</li>
           <li>Ha elakadsz, a feladványnál kérj tippet a <strong>Segítség kérése</strong> gombbal (feladványonként kettő, mindegyik pontlevonással jár).</li>
-          <li>Ha mind a hat feladványt megoldottad, a <strong>korrektúraterembe</strong> léphetsz, ahol lezárhatod az ügyet: meg kell találnod a kalauz hamis bejegyzését.</li>
+          <li>Ha mind a hat feladványt megoldottad, a <strong>kurátor irodájába</strong> léphetsz, ahol lezárhatod az ügyet: meg kell találnod a katalógus hamis bejegyzését.</li>
         </ol>
-        <p className="small muted">A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Tankönyvi összefoglaló” jelölésűek a 7. fejezet (Közép-Dunántúl) tartalmát foglalják össze, a táblázat vagy a keretes rész megjelölésével.</p>
+        <p className="small muted">A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Forrás-összefoglaló” jelölésűek ellenőrzött források (Britannica, múzeumok, UNESCO) tényeit foglalják össze.</p>
       </Modal>
     );
   }

@@ -91,7 +91,7 @@ export function PuzzleView({ c, s, p, dispatch }: Props) {
           {p.type === 'match' && (
             <fieldset>
               <legend className="sr-only">Párosítás</legend>
-              {p.left.some(l => l.image) && <p className="small muted">Nézd meg alaposan a fotókat, és mindegyik alatt válaszd ki, hol készült.</p>}
+              {p.left.some(l => l.image) && <p className="small muted">Nézd meg alaposan a képeket, és mindegyik alatt válaszd ki a helyes feliratot.</p>}
               {p.left.map(l => (
                 <div key={l.id} className={`match-row${l.image ? ' match-row-photo' : ''}`}>
                   {l.image && <img className="photo" src={asset(l.image)} alt={`Fénykép: ${l.text}`} width={640} height={480} loading="lazy" />}

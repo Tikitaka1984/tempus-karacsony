@@ -1,6 +1,6 @@
 // ContentLoader – a fejezetenkénti tartalomcsomagok összefűzése és ellenőrzése.
 import meta from '../../content/campaign.json';
-import regio from '../../content/regio/regio.json';
+import karacsony from '../../content/karacsony/karacsony.json';
 import type { Campaign, Chapter, Evidence, Puzzle, Scene, Witness } from './types';
 import { isSealed } from './secure';
 
@@ -101,5 +101,5 @@ export function validateCampaign(c: Campaign): string[] {
   return errors;
 }
 
-export const campaign = assemble(meta, [regio as unknown as ChapterPack]);
+export const campaign = assemble(meta, [karacsony as unknown as ChapterPack]);
 export const contentErrors = validateCampaign(campaign);
