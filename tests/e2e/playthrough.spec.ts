@@ -276,3 +276,25 @@ test('telefonon a vizsgálat felcsúszó panelben nyílik; minden érintési cé
   expect(small).toEqual([]);
   await noHorizontalScroll(page);
 });
+
+test('karácsonyi hangulat: zene be/ki, hóesés, mozgáscsökkentésnél nincs hó', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByTestId('snow')).toBeVisible();
+  const music = page.getByTestId('music-btn');
+  await expect(music).toHaveAttribute('aria-pressed', 'false');
+  await music.click();
+  await expect(music).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('tempus.zene'))).toBe('1');
+  await shot(page, '00-karacsonyi-eligazitas');
+  await music.click();
+  await expect(music).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: /^Az összekevert kiállítás/ }).click();
+  await expect(page.getByTestId('music-btn')).toBeVisible();
+  await expect(page.locator('.scene [data-testid="snow"]')).toHaveCount(1);
+  await noHorizontalScroll(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.getByTestId('snow')).toHaveCount(0);
+});

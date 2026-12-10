@@ -14,6 +14,7 @@ import { TeacherView } from './components/TeacherView';
 import { IconBook, IconGear, IconLamp, IconMap, IconScroll, Meander } from './components/Icons';
 import { Modal } from './components/ui';
 import { ReadingPanel, Speak } from './components/Reading';
+import { MusicButton, Snow, chime } from './components/Festive';
 
 type View = 'game' | 'results' | 'teacher';
 
@@ -43,6 +44,11 @@ export default function App() {
   }, [toast]);
 
   useEffect(() => { setSel(null); }, [s.currentSceneId]);
+
+  // megoldott feladványnál rövid csilingelés (csak ha a zene szól)
+  const solvedCount = Object.values(s.puzzles).filter(p => p.stage === 'done').length + Object.values(s.finals).filter(f => f.stage === 'done').length;
+  const solvedRef = useRef(solvedCount);
+  useEffect(() => { if (solvedCount > solvedRef.current) chime(); solvedRef.current = solvedCount; }, [solvedCount]);
 
   const sheetOpen = compact && !!sel && view === 'game' && s.briefingSeen;
 
@@ -90,10 +96,12 @@ export default function App() {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
         <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset('assets/scenes/kiallitas.svg')})` }} />
+        <Snow reduced={reduced} count={40} />
         <div className="briefing-card">
           <p className="eyebrow">TEMPUS • karácsonyi különkiadás • osztályfőnöki óra</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
+          <div className="music-row"><MusicButton /><span className="small muted">Halk zenedoboz-zene: „Csendes éj” és „Jingle Bells”</span></div>
           <Meander />
           {notice && <p className="warn-box" role="status">{notice} <button className="btn-ghost" onClick={dismissNotice}>Rendben</button></p>}
           <div className="speaker">
@@ -146,6 +154,7 @@ export default function App() {
           <span className="bar"><span style={{ width: `${(pg.done / pg.total) * 100}%` }} /></span> {pg.done}/{pg.total}
         </span>
         {c.chapters.some(ch => isChapterDone(s, ch.id)) && <button className="btn-secondary small-btn" onClick={() => setView('results')}>Eredménylap</button>}
+        <MusicButton compact />
         <button className="btn-ghost icon-btn aa-btn" onClick={() => setDrawer('reading')} aria-label="Olvasássegítő (diszlexia)" title="Olvasássegítő"><span aria-hidden="true">Aa</span></button>
         <button className="btn-ghost icon-btn" onClick={() => setDrawer('settings')} aria-label="Beállítások"><IconGear /></button>
       </header>

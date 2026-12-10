@@ -67,7 +67,7 @@ chapter = {
 }
 
 scenes = [
-    {'id': 'kiallitas', 'chapterId': 'karacsony', 'title': 'Kiállítóterem – „A karácsony története”', 'eraLabel': 'Városi Múzeum, a megnyitó előtti este', 'era': 'jobbra',
+    {'id': 'kiallitas', 'chapterId': 'karacsony', 'title': 'Kiállítóterem – „A karácsony története”', 'eraLabel': 'Városi Múzeum, a megnyitó előtti este', 'era': 'karacsony',
      'image': 'assets/scenes/kiallitas.svg',
      'imageAlt': 'Illusztráció a karácsonyi díszbe öltöztetett kiállítóteremről: fényfüzér, római tabló, vándortérkép, középkori tárló betlehemmel, karácsonyfa, két vitrin, ajándékhozók tablója, a padon újságkivágás, elöl három szereplő.',
      'intro': 'Holnap nyílik „A karácsony története” kiállítás, de valaki összekeverte a képek feliratait, és egy hamis állítást is becsempészett a katalógusba. A teremben minden ott van, amivel rendet tehetsz. Beszélj a restaurátorral, a tárlatvezetővel és a nyugdíjas tanár úrral is!',
@@ -92,7 +92,7 @@ scenes = [
             description='Hat kép arról, ki hozza az ajándékot Európa különböző országaiban.'),
          hs('h-ujsag', 64, 67, 'Újságkivágás a padon', type='evidence', evidenceId='E-ujsag',
             description='Egy kivágott cikk a Coca-Cola és a Mikulás kapcsolatáról.')]},
-    {'id': 'katalogus', 'chapterId': 'karacsony', 'title': 'A kurátor irodája – a katalógus ellenőrzése', 'eraLabel': 'Városi Múzeum, éjfél előtt', 'era': 'talpra',
+    {'id': 'katalogus', 'chapterId': 'karacsony', 'title': 'A kurátor irodája – a katalógus ellenőrzése', 'eraLabel': 'Városi Múzeum, éjfél előtt', 'era': 'karacsony',
      'image': 'assets/scenes/katalogus.svg',
      'imageAlt': 'Illusztráció a kurátori irodáról: téli éjszaka az ablakokban, az asztalon a katalógus kinyomtatott oldalai és nagyító.',
      'intro': 'Minden feladványt megoldottál. Az asztalon a katalógus öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.',

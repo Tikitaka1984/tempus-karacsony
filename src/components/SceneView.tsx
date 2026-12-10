@@ -1,6 +1,7 @@
 import type { Campaign, Hotspot, SaveState, Scene } from '../engine/types';
 import { IconCheck, IconSearch } from './Icons';
 import { asset } from '../engine/assets';
+import { Snow } from './Festive';
 
 function done(h: Hotspot, s: SaveState): boolean {
   const a = h.action;
@@ -14,6 +15,7 @@ export function SceneView({ scene, s, onSelect, reducedMotion }: { c: Campaign; 
     <div className="scene-wrap">
       <figure className="scene" key={scene.id}>
         <img src={asset(scene.image)} alt={scene.imageAlt} width={1600} height={900} />
+        <Snow reduced={reducedMotion} count={22} />
         {scene.hotspots.map(h => (
           <button
             key={h.id}
