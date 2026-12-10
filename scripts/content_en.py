@@ -1,6 +1,7 @@
 """Az angol nyelvű tartalmi réteg (content/*.en.json) forrása.
 A réteg csak szövegeket ír felül; azonosítók, megoldások és képek a magyar csomagból jönnek."""
 import json, pathlib
+from make_papercut import make_still
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 R = lambda *pages: [{"book": "TK", "page": p} for p in pages]
@@ -250,6 +251,7 @@ for sid, pairs in SVG_TEXT.items():
         assert a in svg, (sid, a)
         svg = svg.replace(a, b)
     (ROOT / f"src/assets/scenes/{sid}.en.svg").write_text(svg, encoding="utf-8")
+    (ROOT / f"src/assets/scenes/{sid}.en.still.svg").write_text(make_still(svg), encoding="utf-8")
     SCENES[sid]["image"] = f"assets/scenes/{sid}.en.svg"
 
 pack = {"chapter": CH, "scenes": SCENES, "witnesses": WITNESSES, "evidence": EVIDENCE, "puzzles": PUZZLES}

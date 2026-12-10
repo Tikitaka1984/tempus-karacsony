@@ -25,7 +25,7 @@ function LangSelect({ lang, onChange, compact = false }: { lang: Lang; onChange:
     <label className={`lang-select${compact ? ' compact' : ''}`}>
       <span className="sr-only">Nyelv / Language / Sprache / Lingua</span>
       <select data-testid="lang-select" value={lang} onChange={e => onChange(e.target.value as Lang)} aria-label="Nyelv / Language / Sprache / Lingua">
-        {LANGS.map(l => <option key={l.code} value={l.code} lang={l.code}>{compact ? `${l.flag} ${l.code.toUpperCase()}` : `${l.flag} ${l.name}`}</option>)}
+        {LANGS.map(l => <option key={l.code} value={l.code} lang={l.code}>{compact ? l.code.toUpperCase() : `${l.code.toUpperCase()} · ${l.name}`}</option>)}
       </select>
     </label>
   );
@@ -111,7 +111,7 @@ export default function App() {
   if (!s.briefingSeen) {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
-        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].image)})` }} />
+        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].image.replace(/\.svg$/, '.still.svg'))})` }} />
         <Snow reduced={reduced} count={40} />
         <div className="briefing-card">
           <div className="lang-row"><LangSelect lang={lang} onChange={changeLang} /></div>

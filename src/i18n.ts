@@ -7,11 +7,11 @@ import { DE } from './i18n.de';
 import { IT } from './i18n.it';
 
 export type Lang = 'hu' | 'en' | 'de' | 'it';
-export const LANGS: { code: Lang; name: string; flag: string; locale: string }[] = [
-  { code: 'hu', name: 'Magyar', flag: '🇭🇺', locale: 'hu-HU' },
-  { code: 'en', name: 'English', flag: '🇬🇧', locale: 'en-GB' },
-  { code: 'de', name: 'Deutsch', flag: '🇩🇪', locale: 'de-DE' },
-  { code: 'it', name: 'Italiano', flag: '🇮🇹', locale: 'it-IT' },
+export const LANGS: { code: Lang; name: string; locale: string }[] = [
+  { code: 'hu', name: 'Magyar', locale: 'hu-HU' },
+  { code: 'en', name: 'English', locale: 'en-GB' },
+  { code: 'de', name: 'Deutsch', locale: 'de-DE' },
+  { code: 'it', name: 'Italiano', locale: 'it-IT' },
 ];
 const DICTS: Record<Lang, Record<string, string>> = { hu: {}, en: EN, de: DE, it: IT };
 const KEY = 'tempus.lang';

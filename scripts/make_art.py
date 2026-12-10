@@ -629,7 +629,8 @@ def portraits():
     for k in PORTRAITS:
         portrait(k, f'{NAMES[k]} portréja')
 
-ALL = ['kiallitas', 'katalogus', 'portraits']
+# A karácsonyi jelenetek és portrék 2026. 12. 10. óta a scripts/make_papercut.py-ban készülnek (papírkivágásos, animált stílus).
+ALL = []
 if __name__ == '__main__':
     import sys
     os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)

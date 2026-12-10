@@ -293,8 +293,15 @@ test('karácsonyi hangulat: zene be/ki, hóesés, mozgáscsökkentésnél nincs 
   await page.getByRole('button', { name: /^Az összekevert kiállítás/ }).click();
   await expect(page.getByTestId('music-btn')).toBeVisible();
   await expect(page.locator('.scene [data-testid="snow"]')).toHaveCount(1);
+  await expect(page.getByTestId('scene-art')).toHaveAttribute('data-motion', 'anim');
+  const loaded = await page.getByTestId('scene-art').evaluate(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0);
+  expect(loaded, 'az animált jelenetkép betöltődik').toBe(true);
+  await page.waitForTimeout(800);
+  await shot(page, '01-papirkivagas-jelenet');
   await noHorizontalScroll(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await expect(page.getByTestId('snow')).toHaveCount(0);
+  await expect(page.getByTestId('scene-art')).toHaveAttribute('data-motion', 'still');
+  expect(await page.getByTestId('scene-art').evaluate(img => (img as HTMLImageElement).naturalWidth > 0)).toBe(true);
 });
