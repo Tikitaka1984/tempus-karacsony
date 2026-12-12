@@ -479,8 +479,11 @@ def portrait(key):
 
 if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)
-    save(os.path.join(OUT, 'scenes', 'kiallitas.svg'), kiallitas())
-    save(os.path.join(OUT, 'scenes', 'katalogus.svg'), katalogus())
+    # Ha a jelenethez generált háttérkép tartozik (<név>-bg.webp), a réteget a make_photo_overlay.py készíti; ilyenkor itt kimarad.
+    for name, fn in (('kiallitas', kiallitas), ('katalogus', katalogus)):
+        if os.path.exists(os.path.join(OUT, 'scenes', f'{name}-bg.webp')):
+            continue
+        save(os.path.join(OUT, 'scenes', f'{name}.svg'), fn())
     for k in CAST:
         portrait(k)
     print('kész')

@@ -11,7 +11,7 @@ function leaves(o: unknown, path = '', out: Record<string, string> = {}): Record
   else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) leaves(v, `${path}/${k}`, out);
   return out;
 }
-const SKIP = /\/(requires\w*|evidence(Accepted|MustInclude|AlsoRelevant))\/\d+$|\/(id|portrait|image|era|type|sceneId|startSceneId|chapterId|mapId|map|topicId|sourceId|book|label|version|witnessId|evidenceId|puzzleId|requires\w*|evidence(Accepted|MustInclude|AlsoRelevant)|givesEvidence|falseStatementId|solution\w*|closesChapter|title)$|\/solution\/|\/markers\//;
+const SKIP = /\/background$|\/(requires\w*|evidence(Accepted|MustInclude|AlsoRelevant))\/\d+$|\/(id|portrait|image|era|type|sceneId|startSceneId|chapterId|mapId|map|topicId|sourceId|book|label|version|witnessId|evidenceId|puzzleId|requires\w*|evidence(Accepted|MustInclude|AlsoRelevant)|givesEvidence|falseStatementId|solution\w*|closesChapter|title)$|\/solution\/|\/markers\//;
 const SAME_OK = /^(TEMPUS|Roma|Hamburg|Oberndorf|Myra|London|Saturnalia \(Britannica\)|Greccio, 1223 \(Britannica\)|Windsor, 1848 \(Illustrated London News\)|Myra|Oberndorf|Hamburg|London|Lexend|Márton Fekete|Lili Szabó|Gyula Horváth)$/;
 
 describe.each(['en', 'de', 'it'] as const)('%s nyelvű tartalom', lang => {

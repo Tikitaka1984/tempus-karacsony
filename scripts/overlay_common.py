@@ -11,8 +11,8 @@ SVG_HU = {
 def write(code, meta, ch, scenes, witnesses, evidence, puzzles, svg_text):
     for sid, olds in SVG_HU.items():
         svg = (ROOT / f"src/assets/scenes/{sid}.svg").read_text(encoding="utf-8")
-        for old, new in zip(olds, svg_text[sid]):
-            assert old in svg, (sid, old)
+        for i, (old, new) in enumerate(zip(olds, svg_text[sid])):
+            assert i > 0 or old in svg, (sid, old)  # a felirat kötelező; a tárgycímkék csak a papírkivágásos rajzon vannak
             svg = svg.replace(old, new if not old.startswith(">") else f">{new}<")
         (ROOT / f"src/assets/scenes/{sid}.{code}.svg").write_text(svg, encoding="utf-8")
         (ROOT / f"src/assets/scenes/{sid}.{code}.still.svg").write_text(make_still(svg), encoding="utf-8")

@@ -296,6 +296,7 @@ test('karácsonyi hangulat: zene be/ki, hóesés, mozgáscsökkentésnél nincs 
   await expect(page.getByTestId('scene-art')).toHaveAttribute('data-motion', 'anim');
   const loaded = await page.getByTestId('scene-art').evaluate(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0);
   expect(loaded, 'az animált jelenetkép betöltődik').toBe(true);
+  expect(await page.getByTestId('scene-bg').evaluate(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth === 1600), 'a festett háttérkép betöltődik').toBe(true);
   await page.waitForTimeout(800);
   await shot(page, '01-papirkivagas-jelenet');
   await noHorizontalScroll(page);

@@ -248,7 +248,7 @@ SVG_TEXT = {
 for sid, pairs in SVG_TEXT.items():
     svg = (ROOT / f"src/assets/scenes/{sid}.svg").read_text(encoding="utf-8")
     for a, b in pairs:
-        assert a in svg, (sid, a)
+        assert a in svg or a.startswith('>'), (sid, a)  # a tárgycímkék csak a papírkivágásos rajzon vannak
         svg = svg.replace(a, b)
     (ROOT / f"src/assets/scenes/{sid}.en.svg").write_text(svg, encoding="utf-8")
     (ROOT / f"src/assets/scenes/{sid}.en.still.svg").write_text(make_still(svg), encoding="utf-8")

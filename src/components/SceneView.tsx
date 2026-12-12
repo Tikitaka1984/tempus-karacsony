@@ -15,7 +15,8 @@ export function SceneView({ scene, s, onSelect, reducedMotion }: { c: Campaign; 
   return (
     <div className="scene-wrap">
       <figure className="scene" key={scene.id}>
-        <img src={asset(reducedMotion ? scene.image.replace(/\.svg$/, '.still.svg') : scene.image)} alt={scene.imageAlt} width={1600} height={900} data-motion={reducedMotion ? 'still' : 'anim'} data-testid="scene-art" />
+        {scene.background && <img className="scene-bg" src={asset(scene.background)} alt="" aria-hidden="true" width={1600} height={900} data-testid="scene-bg" />}
+        <img className={scene.background ? 'scene-overlay' : undefined} src={asset(reducedMotion ? scene.image.replace(/\.svg$/, '.still.svg') : scene.image)} alt={scene.imageAlt} width={1600} height={900} data-motion={reducedMotion ? 'still' : 'anim'} data-testid="scene-art" />
         <Snow reduced={reducedMotion} count={22} />
         {scene.hotspots.map(h => (
           <button

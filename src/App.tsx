@@ -111,7 +111,7 @@ export default function App() {
   if (!s.briefingSeen) {
     return (
       <main className={`briefing${reduced ? ' reduced' : ''}`} data-testid="briefing">
-        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].image.replace(/\.svg$/, '.still.svg'))})` }} />
+        <div className="briefing-bg" aria-hidden="true" style={{ backgroundImage: `url(${asset(c.scenes[0].background ?? c.scenes[0].image.replace(/\.svg$/, '.still.svg'))})` }} />
         <Snow reduced={reduced} count={40} />
         <div className="briefing-card">
           <div className="lang-row"><LangSelect lang={lang} onChange={changeLang} /></div>

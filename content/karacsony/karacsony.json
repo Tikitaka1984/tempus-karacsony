@@ -70,14 +70,15 @@
       "eraLabel": "Városi Múzeum, a megnyitó előtti este",
       "era": "karacsony",
       "image": "assets/scenes/kiallitas.svg",
+      "background": "assets/scenes/kiallitas-bg.webp",
       "imageAlt": "Illusztráció a karácsonyi díszbe öltöztetett kiállítóteremről: fényfüzér, római tabló, vándortérkép, középkori tárló betlehemmel, karácsonyfa, két vitrin, ajándékhozók tablója, a padon újságkivágás, elöl három szereplő.",
       "intro": "Holnap nyílik „A karácsony története” kiállítás, de valaki összekeverte a képek feliratait, és egy hamis állítást is becsempészett a katalógusba. A teremben minden ott van, amivel rendet tehetsz. Beszélj a restaurátorral, a tárlatvezetővel és a nyugdíjas tanár úrral is!",
       "requires": [],
       "hotspots": [
         {
           "id": "h-marton",
-          "x": 22,
-          "y": 64,
+          "x": 23.7,
+          "y": 61,
           "label": "Fekete Márton, restaurátor",
           "action": {
             "type": "witness",
@@ -86,8 +87,8 @@
         },
         {
           "id": "h-lili",
-          "x": 50,
-          "y": 64,
+          "x": 49.9,
+          "y": 62,
           "label": "Szabó Lili, tárlatvezető",
           "action": {
             "type": "witness",
@@ -96,8 +97,8 @@
         },
         {
           "id": "h-gyula",
-          "x": 78,
-          "y": 64,
+          "x": 76.1,
+          "y": 63.5,
           "label": "Horváth Gyula, nyugdíjas történelemtanár",
           "action": {
             "type": "witness",
@@ -106,8 +107,8 @@
         },
         {
           "id": "h-roma",
-          "x": 22,
-          "y": 20,
+          "x": 26.4,
+          "y": 34,
           "label": "Római tabló",
           "action": {
             "type": "evidence",
@@ -117,8 +118,8 @@
         },
         {
           "id": "h-terkep",
-          "x": 50,
-          "y": 22,
+          "x": 49.9,
+          "y": 32,
           "label": "Vándortérkép",
           "action": {
             "type": "evidence",
@@ -128,8 +129,8 @@
         },
         {
           "id": "h-tarlo",
-          "x": 78,
-          "y": 20,
+          "x": 71.8,
+          "y": 35,
           "label": "Középkori tárló",
           "action": {
             "type": "evidence",
@@ -139,8 +140,8 @@
         },
         {
           "id": "h-fa",
-          "x": 9,
-          "y": 45,
+          "x": 10.5,
+          "y": 52,
           "label": "Karácsonyfa",
           "action": {
             "type": "evidence",
@@ -150,8 +151,8 @@
         },
         {
           "id": "h-xix",
-          "x": 36,
-          "y": 52,
+          "x": 36.3,
+          "y": 55,
           "label": "Vitrin: XIX. század",
           "action": {
             "type": "evidence",
@@ -161,8 +162,8 @@
         },
         {
           "id": "h-naptar",
-          "x": 64,
-          "y": 52,
+          "x": 63.7,
+          "y": 56,
           "label": "Vitrin: naptárak",
           "action": {
             "type": "evidence",
@@ -172,8 +173,8 @@
         },
         {
           "id": "h-tablo",
-          "x": 92,
-          "y": 42,
+          "x": 92.0,
+          "y": 38,
           "label": "Az ajándékhozók tablója",
           "action": {
             "type": "evidence",
@@ -183,8 +184,8 @@
         },
         {
           "id": "h-ujsag",
-          "x": 64,
-          "y": 67,
+          "x": 66.8,
+          "y": 76.5,
           "label": "Újságkivágás a padon",
           "action": {
             "type": "evidence",
@@ -201,6 +202,7 @@
       "eraLabel": "Városi Múzeum, éjfél előtt",
       "era": "karacsony",
       "image": "assets/scenes/katalogus.svg",
+      "background": "assets/scenes/katalogus-bg.webp",
       "imageAlt": "Illusztráció a kurátori irodáról: téli éjszaka az ablakokban, az asztalon a katalógus kinyomtatott oldalai és nagyító.",
       "intro": "Minden feladványt megoldottál. Az asztalon a katalógus öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.",
       "requires": [
@@ -597,7 +599,7 @@
         {
           "id": "p1",
           "label": "1",
-          "lon": 30,
+          "lon": 30.0,
           "lat": 36.26,
           "x": 69.8,
           "y": 84.1

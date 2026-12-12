@@ -658,3 +658,7 @@ body {
 .lang-select select option { color: #2e2014; background: #f5ecd7; }
 .lang-select.compact select { padding: 4px 22px 4px 8px; font-size: 0.85rem; }
 .lang-select select:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+
+/* Generált háttérkép + átlátszó fény- és felirat-réteg */
+.scene .scene-overlay { position: absolute; inset: 0; pointer-events: none; }
+.scene .scene-bg { display: block; }

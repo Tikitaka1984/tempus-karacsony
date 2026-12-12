@@ -61,6 +61,8 @@ export interface Scene {
   /** Színvilág: 'talpra' | 'jobbra' | 'archive' – a CSS era-<érték> osztályt adja (a TEMPUS-motor közös témái) */
   era: string;
   image: string;
+  /** Generált háttérkép (webp); ilyenkor az image csak az átlátszó fény- és felirat-réteg */
+  background?: string;
   imageAlt: string;
   intro: string;
   hotspots: Hotspot[];
