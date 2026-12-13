@@ -1,10 +1,25 @@
 // Karácsonyi háttérzene zenedoboz-hangzással, Web Audio API-val: nincs hangfájl, nincs külső forrás, offline is szól.
-// Dallamok (közkincs, 19. századi népszerű feldolgozások alapján): „O Tannenbaum” (német népdal, Ernst Anschütz szövegével, 1824),
+// Dallamok (közkincs): „Carol of the Bells” – Mikola Leontovics „Scsedrik” c. művének dallama (1914; a szerző 1921-ben hunyt el),
+// csak a dallam, John Williams filmzenei feldolgozása NEM szerepel; „O Tannenbaum” (német népdal, Ernst Anschütz szövegével, 1824),
 // „Deck the Halls” (walesi népdal, „Nos Galan”) és „We Wish You a Merry Christmas” (angol népdal).
 // A böngészők csak felhasználói kattintás után engedik a hangot, ezért a zene mindig gombnyomásra indul.
 
 type Note = [string | null, number]; // [hangnév vagy szünet, hossz nyolcadban]
 
+const OST = (a: string, b: string, c: string): Note[] => [[a, 2], [b, 1], [a, 1], [c, 2]];
+const RUN: Note[] = [
+  ['G5', 1], ['G5', 1], ['G5', 1], ['F5', 1], ['D#5', 1], ['D5', 1],
+  ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['A#4', 1], ['A4', 1],
+  ['C5', 1], ['C5', 1], ['C5', 1], ['D5', 1], ['C5', 1], ['A#4', 1],
+  ['A4', 3], ['D4', 3]
+];
+const CAROL: Note[] = [
+  ...[0, 1, 2, 3].flatMap(() => OST('A#4', 'A4', 'G4')),
+  ...[0, 1, 2, 3].flatMap(() => OST('D5', 'C5', 'A#4')),
+  ...RUN, ...RUN,
+  ...[0, 1, 2, 3].flatMap(() => OST('A#4', 'A4', 'G4')),
+  ['G4', 6], [null, 6]
+];
 const TANNENBAUM: Note[] = [
   [null, 4], ['G3', 2],
   ['C4', 1.5], ['C4', 0.5], ['C4', 2], ['D4', 2], ['E4', 1.5], ['E4', 0.5], ['E4', 3], ['E4', 1],
@@ -33,6 +48,7 @@ const WE_WISH: Note[] = [
   ['E4', 2], ['A4', 2], ['F#4', 2], ['G4', 4], [null, 6]
 ];
 export const TUNES = [
+  { name: 'Carol of the Bells', notes: CAROL, eighth: 0.17, transpose: 12, bar: 6 },
   { name: 'O Tannenbaum', notes: TANNENBAUM, eighth: 0.3, transpose: 12, bar: 6 },
   { name: 'Deck the Halls', notes: DECK, eighth: 0.19, transpose: 12, bar: 8 },
   { name: 'We Wish You a Merry Christmas', notes: WE_WISH, eighth: 0.21, transpose: 12, bar: 6 }

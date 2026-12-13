@@ -2,7 +2,7 @@
 DE = {
 'Új bizonyíték: {t}':'Neues Beweisstück: {t}',
 'TEMPUS • karácsonyi különkiadás • osztályfőnöki óra':'TEMPUS • Weihnachtsausgabe • Klassenleiterstunde',
-'Halk zenedoboz-zene: „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”':'Leise Spieluhrmusik: „O Tannenbaum“, „Deck the Halls“ und „We Wish You a Merry Christmas“',
+'Halk zenedoboz-zene: „Carol of the Bells”, „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”':'Leise Spieluhrmusik: „Carol of the Bells“, „O Tannenbaum“, „Deck the Halls“ und „We Wish You a Merry Christmas“',
 'Rendben':'OK',
 '{name} portréja':'Porträt von {name}',
 'Olvasássegítő (diszlexia): betűtípus, méret, háttér, felolvasás':'Lesehilfe (Legasthenie): Schriftart, Größe, Hintergrund, Vorlesen',

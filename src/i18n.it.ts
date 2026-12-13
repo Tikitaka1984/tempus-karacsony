@@ -2,7 +2,7 @@
 export const IT: Record<string, string> = {
   "Új bizonyíték: {t}": "Nuova prova: {t}",
   "TEMPUS • karácsonyi különkiadás • osztályfőnöki óra": "TEMPUS • Edizione speciale di Natale • ora di classe",
-  "Halk zenedoboz-zene: „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”": "Musica dolce da carillon: «O Tannenbaum», «Deck the Halls» e «We Wish You a Merry Christmas»",
+  "Halk zenedoboz-zene: „Carol of the Bells”, „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”": "Musica dolce da carillon: «Carol of the Bells», «O Tannenbaum», «Deck the Halls» e «We Wish You a Merry Christmas»",
   "Rendben": "OK",
   "{name} portréja": "Ritratto di {name}",
   "Olvasássegítő (diszlexia): betűtípus, méret, háttér, felolvasás": "Supporto alla lettura (dislessia): carattere, dimensione, sfondo, lettura ad alta voce",
