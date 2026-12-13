@@ -118,7 +118,7 @@ export default function App() {
           <p className="eyebrow">{t('TEMPUS • karácsonyi különkiadás • osztályfőnöki óra')}</p>
           <h1 className="logo">{c.title}</h1>
           <p className="subtitle">{c.subtitle}</p>
-          <div className="music-row"><MusicButton /><span className="small muted">{t('Halk zenedoboz-zene: „Csendes éj” és „Jingle Bells”')}</span></div>
+          <div className="music-row"><MusicButton /><span className="small muted">{t('Halk zenedoboz-zene: „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”')}</span></div>
           <Meander />
           {notice && <p className="warn-box" role="status">{t(notice)} <button className="btn-ghost" onClick={dismissNotice}>{t('Rendben')}</button></p>}
           <div className="speaker">

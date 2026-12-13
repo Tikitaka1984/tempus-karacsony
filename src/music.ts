@@ -1,28 +1,41 @@
 // Karácsonyi háttérzene zenedoboz-hangzással, Web Audio API-val: nincs hangfájl, nincs külső forrás, offline is szól.
-// Dallamok (közkincs): „Csendes éj” (Franz Xaver Gruber, 1818) és a „Jingle Bells” refrénje (James Lord Pierpont, 1857).
+// Dallamok (közkincs, 19. századi népszerű feldolgozások alapján): „O Tannenbaum” (német népdal, Ernst Anschütz szövegével, 1824),
+// „Deck the Halls” (walesi népdal, „Nos Galan”) és „We Wish You a Merry Christmas” (angol népdal).
 // A böngészők csak felhasználói kattintás után engedik a hangot, ezért a zene mindig gombnyomásra indul.
 
 type Note = [string | null, number]; // [hangnév vagy szünet, hossz nyolcadban]
 
-const SILENT_NIGHT: Note[] = [
-  ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-  ['D5', 4], ['D5', 2], ['B4', 6], ['C5', 4], ['C5', 2], ['G4', 6],
-  ['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-  ['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-  ['D5', 4], ['D5', 2], ['F5', 3], ['D5', 1], ['B4', 2], ['C5', 6], ['E5', 6],
-  ['C5', 3], ['G4', 1], ['E4', 2], ['G4', 3], ['F4', 1], ['D4', 2], ['C4', 12], [null, 6]
+const TANNENBAUM: Note[] = [
+  [null, 4], ['G3', 2],
+  ['C4', 1.5], ['C4', 0.5], ['C4', 2], ['D4', 2], ['E4', 1.5], ['E4', 0.5], ['E4', 3], ['E4', 1],
+  ['D4', 1], ['E4', 1], ['F4', 2], ['B3', 2], ['D4', 2], ['C4', 2], ['G4', 1], ['G4', 1],
+  ['E4', 2], ['A4', 1.5], ['G4', 0.5], ['G4', 1], ['F4', 1], ['F4', 4], ['F4', 1], ['F4', 1],
+  ['D4', 2], ['G4', 1.5], ['F4', 0.5], ['F4', 1], ['E4', 1], ['E4', 4], ['G3', 2],
+  ['C4', 1.5], ['C4', 0.5], ['C4', 2], ['D4', 2], ['E4', 1.5], ['E4', 0.5], ['E4', 3], ['E4', 1],
+  ['D4', 1], ['E4', 1], ['F4', 2], ['B3', 2], ['C4', 4], [null, 2]
 ];
-const JINGLE: Note[] = [
-  ['E4', 2], ['E4', 2], ['E4', 4], ['E4', 2], ['E4', 2], ['E4', 4], ['E4', 2], ['G4', 2], ['C4', 3], ['D4', 1], ['E4', 8],
-  ['F4', 2], ['F4', 2], ['F4', 3], ['F4', 1], ['F4', 2], ['E4', 2], ['E4', 2], ['E4', 1], ['E4', 1],
-  ['E4', 2], ['D4', 2], ['D4', 2], ['E4', 2], ['D4', 4], ['G4', 4],
-  ['E4', 2], ['E4', 2], ['E4', 4], ['E4', 2], ['E4', 2], ['E4', 4], ['E4', 2], ['G4', 2], ['C4', 3], ['D4', 1], ['E4', 8],
-  ['F4', 2], ['F4', 2], ['F4', 3], ['F4', 1], ['F4', 2], ['E4', 2], ['E4', 2], ['E4', 1], ['E4', 1],
-  ['G4', 2], ['G4', 2], ['F4', 2], ['D4', 2], ['C4', 8], [null, 8]
+const DECK_LINE: Note[] = [
+  ['G4', 3], ['F4', 1], ['E4', 2], ['D4', 2], ['C4', 2], ['D4', 2], ['E4', 2], ['C4', 2],
+  ['D4', 1], ['E4', 1], ['F4', 1], ['D4', 1], ['E4', 3], ['D4', 1], ['C4', 2], ['B3', 2], ['C4', 4]
+];
+const DECK: Note[] = [
+  ...DECK_LINE, ...DECK_LINE,
+  ['D4', 3], ['E4', 1], ['F4', 2], ['D4', 2], ['E4', 3], ['F4', 1], ['G4', 2], ['D4', 2],
+  ['E4', 1], ['F#4', 1], ['G4', 2], ['A4', 1], ['B4', 1], ['C5', 2], ['B4', 2], ['A4', 2], ['G4', 4],
+  ['G4', 3], ['F4', 1], ['E4', 2], ['D4', 2], ['C4', 2], ['D4', 2], ['E4', 2], ['C4', 2],
+  ['A4', 1], ['A4', 1], ['A4', 1], ['A4', 1], ['G4', 3], ['F4', 1], ['E4', 2], ['D4', 2], ['C4', 4], [null, 8]
+];
+const WE_WISH: Note[] = [
+  ['D4', 2],
+  ['G4', 2], ['G4', 1], ['A4', 1], ['G4', 1], ['F#4', 1], ['E4', 2], ['E4', 2], ['E4', 2],
+  ['A4', 2], ['A4', 1], ['B4', 1], ['A4', 1], ['G4', 1], ['F#4', 2], ['D4', 2], ['D4', 2],
+  ['B4', 2], ['B4', 1], ['C5', 1], ['B4', 1], ['A4', 1], ['G4', 2], ['E4', 2], ['D4', 1], ['D4', 1],
+  ['E4', 2], ['A4', 2], ['F#4', 2], ['G4', 4], [null, 6]
 ];
 export const TUNES = [
-  { name: 'Csendes éj', notes: SILENT_NIGHT, eighth: 0.27, transpose: 12 },
-  { name: 'Jingle Bells', notes: JINGLE, eighth: 0.16, transpose: 12 }
+  { name: 'O Tannenbaum', notes: TANNENBAUM, eighth: 0.3, transpose: 12, bar: 6 },
+  { name: 'Deck the Halls', notes: DECK, eighth: 0.19, transpose: 12, bar: 8 },
+  { name: 'We Wish You a Merry Christmas', notes: WE_WISH, eighth: 0.21, transpose: 12, bar: 6 }
 ];
 
 const SEMI: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
