@@ -1,5 +1,7 @@
 /** Felületi szövegek (de); kulcs a magyar eredeti. Forrás: scripts/ui_de.py */
 export const DE: Record<string, string> = {
+  "Teljes képernyő": "Vollbild",
+  "Kilépés a teljes képernyőből": "Vollbild beenden",
   "Új bizonyíték: {t}": "Neues Beweisstück: {t}",
   "TEMPUS • karácsonyi különkiadás • osztályfőnöki óra": "TEMPUS • Weihnachtsausgabe • Klassenleiterstunde",
   "Halk zenedoboz-zene: „Carol of the Bells”, „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”": "Leise Spieluhrmusik: „Carol of the Bells“, „O Tannenbaum“, „Deck the Halls“ und „We Wish You a Merry Christmas“",

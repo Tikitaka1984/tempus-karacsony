@@ -1,5 +1,7 @@
 # Deutsche Oberflächentexte (Schlüssel: ungarisches Original). Anrede in der Oberfläche: du.
 DE = {
+'Teljes képernyő':'Vollbild',
+'Kilépés a teljes képernyőből':'Vollbild beenden',
 'Új bizonyíték: {t}':'Neues Beweisstück: {t}',
 'TEMPUS • karácsonyi különkiadás • osztályfőnöki óra':'TEMPUS • Weihnachtsausgabe • Klassenleiterstunde',
 'Halk zenedoboz-zene: „Carol of the Bells”, „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”':'Leise Spieluhrmusik: „Carol of the Bells“, „O Tannenbaum“, „Deck the Halls“ und „We Wish You a Merry Christmas“',

@@ -1,5 +1,7 @@
 # English UI strings (key: Hungarian original).
 EN = {
+'Teljes képernyő':'Full screen',
+'Kilépés a teljes képernyőből':'Exit full screen',
  "Új bizonyíték: {t}": "New evidence: {t}",
  "TEMPUS • karácsonyi különkiadás • osztályfőnöki óra": "TEMPUS • Christmas special • form-tutor lesson",
  "Halk zenedoboz-zene: „Carol of the Bells”, „O Tannenbaum”, „Deck the Halls” és „We Wish You a Merry Christmas”":"Soft music-box tunes: “Carol of the Bells”, “O Christmas Tree”, “Deck the Halls” and “We Wish You a Merry Christmas”",

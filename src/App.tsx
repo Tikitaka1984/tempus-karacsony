@@ -16,6 +16,7 @@ import { IconBook, IconGear, IconLamp, IconMap, IconScroll, Meander } from './co
 import { Modal } from './components/ui';
 import { ReadingPanel, Speak } from './components/Reading';
 import { MusicButton, Snow, chime } from './components/Festive';
+import { FullscreenButton } from './components/Fullscreen';
 
 type View = 'game' | 'results' | 'teacher';
 
@@ -173,6 +174,7 @@ export default function App() {
         {c.chapters.some(ch => isChapterDone(s, ch.id)) && <button className="btn-secondary small-btn" onClick={() => setView('results')}>{t('Eredménylap')}</button>}
         <LangSelect lang={lang} onChange={changeLang} compact />
         <MusicButton compact />
+        <FullscreenButton />
         <button className="btn-ghost icon-btn aa-btn" onClick={() => setDrawer('reading')} aria-label={t('Olvasássegítő (diszlexia)')} title={t('Olvasássegítő')}><span aria-hidden="true">Aa</span></button>
         <button className="btn-ghost icon-btn" onClick={() => setDrawer('settings')} aria-label={t('Beállítások')}><IconGear /></button>
       </header>
