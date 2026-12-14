@@ -39,8 +39,15 @@ type ClaudeHost = { use: (name: string) => Promise<unknown> };
 // Claude-artifactban a böngészős letöltés tiltott; ott a platform „downloads” képességét
 // használjuk. Önálló HTML-fájlban vagy saját tárhelyen nincs window.claude: marad a sima letöltés.
 const host = (globalThis as unknown as { claude?: ClaudeHost }).claude;
-const downloadsReady: Promise<Downloads | null> | null =
-  host && typeof host.use === 'function' ? host.use('downloads').then(d => (d as Downloads | null) ?? null).catch(() => null) : null;
+/** Claude-artifactban fut-e: ott a fájlletöltés bejelentkezést kérhet, ezért a diák a képet közvetlenül menti. */
+const IN_CLAUDE = !!host && typeof host.use === 'function';
+// Csak tényleges mentéskor kérjük el (lustán), hogy a diák oldalán semmi ne indítson bejelentkezést.
+let downloadsReady: Promise<Downloads | null> | null = null;
+const getDownloads = () => {
+  if (!IN_CLAUDE) return null;
+  downloadsReady ??= host!.use('downloads').then(d => (d as Downloads | null) ?? null).catch(() => null);
+  return downloadsReady;
+};
 
 function browserDownload(filename: string, data: string | Blob) {
   const blob = typeof data === 'string' ? new Blob([data], { type: 'application/json' }) : data;
@@ -54,7 +61,8 @@ function browserDownload(filename: string, data: string | Blob) {
 
 /** 'saved' – mentve (vagy átadva a böngészőnek); 'declined' – a felhasználó elutasította / nem sikerült. */
 async function saveFile(filename: string, data: string | Blob): Promise<'saved' | 'declined'> {
-  const dl = downloadsReady ? await downloadsReady : null;
+  const ready = getDownloads();
+  const dl = ready ? await ready : null;
   if (dl) {
     try { await dl.save({ filename, data }); return 'saved'; } catch { return 'declined'; }
   }
@@ -195,14 +203,14 @@ function Certificate({ s }: { s: SaveState }) {
               try { setImg(certificateCanvas(st, cert, minutes).toDataURL('image/png')); }
               catch { setMsg(t('A kép nem készült el. Fényképezd le a képernyőt.')); }
             }}>{t('Igazolás képként')}</button>
-            <button className="btn-ghost" onClick={async () => {
+            {!IN_CLAUDE && <button className="btn-ghost" onClick={async () => {
               setMsg('');
               try {
                 const blob = await certificatePng(st, cert, minutes);
                 const r = await saveFile(`tempus-igazolas-${normFile(st.name)}.png`, blob);
                 if (r !== 'saved') setMsg(t('A letöltés nem sikerült (a Claude-oldalon bejelentkezést kérhet). Használd az „Igazolás képként” gombot.'));
               } catch { setMsg(t('A kép nem készült el. Fényképezd le a képernyőt.')); }
-            }}>{t('Letöltés fájlként')}</button>
+            }}>{t('Letöltés fájlként')}</button>}
           </div>
           {img && (
             <figure className="cert-image" data-testid="cert-image">
