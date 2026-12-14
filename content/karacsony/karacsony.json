@@ -202,7 +202,8 @@
       "eraLabel": "Városi Múzeum, advent harmadik vasárnapja",
       "era": "karacsony",
       "image": "assets/scenes/vasar.svg",
-      "imageAlt": "Illusztráció a múzeum előtti adventi vásárról: fénykapu, faházas standok, karácsonyfa és betlehem a tér közepén, hóesés, elöl három szereplő.",
+      "background": "assets/scenes/vasar-bg.webp",
+      "imageAlt": "Illusztráció a múzeum előtti havas adventi vásárról: fénykapu régi Európa-térképpel, balra krónikatábla és néprajzi sátor, jobbra sütöde és a testvérvárosok zászlós sátra, középen karácsonyfa, elöl három szereplő.",
       "intro": "A kiállítás folytatása kint, a téren van: a múzeum adventi vására. A vásári füzetbe is hibák csúsztak – a krónika, a térkép és a sátrak tablói segítenek rendet tenni. Beszélj a szervezővel, a mézeskalácsossal és a néprajzos egyetemistával is!",
       "requires": [
         "K1",
@@ -215,8 +216,8 @@
       "hotspots": [
         {
           "id": "h-klara",
-          "x": 20.5,
-          "y": 64,
+          "x": 21.5,
+          "y": 60,
           "label": "Molnár Klára, a vásár szervezője",
           "action": {
             "type": "witness",
@@ -225,8 +226,8 @@
         },
         {
           "id": "h-anna",
-          "x": 50,
-          "y": 65,
+          "x": 55,
+          "y": 58,
           "label": "Kiss Anna, mézeskalácsos",
           "action": {
             "type": "witness",
@@ -235,8 +236,8 @@
         },
         {
           "id": "h-bence",
-          "x": 79.5,
-          "y": 64,
+          "x": 78.5,
+          "y": 60,
           "label": "Tóth Bence, néprajzos egyetemista",
           "action": {
             "type": "witness",
@@ -246,7 +247,7 @@
         {
           "id": "h-vterkep",
           "x": 50,
-          "y": 13,
+          "y": 11,
           "label": "A vásár térképes plakátja",
           "action": {
             "type": "evidence",
@@ -256,8 +257,8 @@
         },
         {
           "id": "h-kronika",
-          "x": 8.5,
-          "y": 40,
+          "x": 9.5,
+          "y": 45,
           "label": "A vásár krónikája",
           "action": {
             "type": "evidence",
@@ -267,8 +268,8 @@
         },
         {
           "id": "h-nepszokas",
-          "x": 29,
-          "y": 36,
+          "x": 30,
+          "y": 47,
           "label": "A néprajzi sátor tablói",
           "action": {
             "type": "evidence",
@@ -278,8 +279,8 @@
         },
         {
           "id": "h-sutode",
-          "x": 71,
-          "y": 36,
+          "x": 67.5,
+          "y": 42,
           "label": "A sütöde standja",
           "action": {
             "type": "evidence",
@@ -289,8 +290,8 @@
         },
         {
           "id": "h-testver",
-          "x": 91.5,
-          "y": 40,
+          "x": 92,
+          "y": 42,
           "label": "A testvérvárosok sátra",
           "action": {
             "type": "evidence",

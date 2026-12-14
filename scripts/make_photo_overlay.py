@@ -71,8 +71,19 @@ def katalogus():
     return overlay('A kurátor irodája téli éjszakán: hóesés az ablakokban, hold, falióra, íróasztalon a katalógus lapjai, nagyító, zöld lámpa, gőzölgő bögre, kis karácsonyfa és alvó macska',
                    'A KURÁTOR IRODÁJA · A KATALÓGUS VÉGSŐ ELLENŐRZÉSE', ''.join(b))
 
+def vasar():
+    Y = lambda y: round((y - 44) * 0.972)  # a háttérkép felső 44 px-e levágva, 832 px magasra igazítva
+    b = [bulbs(SPOTS['vasar'], 11, 0.41)]
+    b.append(glow(150, Y(195), 40, 'lampgl', d=0) + glow(665, Y(440), 26, 'lampgl', d=-0.7) + glow(955, Y(440), 26, 'lampgl', d=-1.4) + glow(1170, Y(415), 30, 'lampgl', d=-2.1))
+    b.append(glow(800, Y(268), 34, d=-0.4))  # a karácsonyfa csúcsdísze
+    b.append(''.join(f'<ellipse cx="{x}" cy="{Y(y)}" rx="7" ry="12" fill="url(#flamegl)" class="flame" style="{delay(-i * 0.21)}"/>' for i, (x, y) in enumerate(((1388, 528), (1413, 516), (1437, 536)))))
+    flakes = ''.join(f'<circle cx="{(j * 97) % 1600}" cy="{(j * 61) % 840}" r="{1.5 + (j % 3) * 0.9}" fill="#ffffff" opacity=".8"/>' for j in range(70))
+    b.append(f'<g class="drift">{flakes}</g><g class="drift" style="{delay(-3.5)}">{flakes}</g>')
+    return overlay('Havas adventi vásár a múzeum előtti téren: fénykapu Európa-térképpel, krónikatábla, néprajzi sátor, sütöde, testvérvárosok sátra zászlókkal, karácsonyfa és három szereplő',
+                   'ADVENTI VÁSÁR · A MÚZEUM ELŐTTI TÉREN', ''.join(b))
+
 if __name__ == '__main__':
-    for name, fn in (('kiallitas', kiallitas), ('katalogus', katalogus)):
+    for name, fn in (('kiallitas', kiallitas), ('katalogus', katalogus), ('vasar', vasar)):
         svg = fn()
         base = os.path.join(ROOT, 'src', 'assets', 'scenes', name)
         open(base + '.svg', 'w', encoding='utf-8').write(svg)
