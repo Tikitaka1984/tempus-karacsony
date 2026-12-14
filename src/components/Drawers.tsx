@@ -89,9 +89,10 @@ export function Drawer({ kind, c, s, dispatch, onClose, onTeacher, onTravel }: P
           <li>{t('A megszerzett bizonyítékokat a Bizonyítéktárban olvashatod el.')}</li>
           <li>{t('A Nyomozási feladatok a szükséges bizonyítékok után nyílnak meg. Minden döntés után bizonyítékkal is alá kell támasztanod.')}</li>
           <li>{t('Ha elakadsz, a feladványnál kérj tippet a Segítség kérése gombbal (feladványonként kettő, mindegyik pontlevonással jár).')}</li>
-          <li>{t('Ha mind a hat feladványt megoldottad, a kurátor irodájába léphetsz, ahol lezárhatod az ügyet: meg kell találnod a katalógus hamis bejegyzését.')}</li>
+          <li>{t('Ha a kiállítóterem hat feladványát megoldottad, kimehetsz a múzeum előtti adventi vásárra; ott újabb hat feladvány vár.')}</li>
+          <li>{t('Ha mind a tizenkét feladványt megoldottad, a kurátor irodájába léphetsz, ahol lezárhatod az ügyet: meg kell találnod a katalógus hamis bejegyzését.')}</li>
         </ol>
-        <p className="small muted">{t('A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Forrás-összefoglaló” jelölésűek ellenőrzött források (Britannica, múzeumok, UNESCO) tényeit foglalják össze.')}</p>
+        <p className="small muted">{t('A „Játékbeli rekonstrukció” jelölésű szövegek kitaláltak; a „Forrás-összefoglaló” jelölésűek ellenőrzött források (Britannica, múzeumok, UNESCO, városi és néprajzi források) tényeit foglalják össze.')}</p>
       </Modal>
     );
   }

@@ -36,6 +36,7 @@ async function decideAndProve(page: Page, evidence: RegExp) {
 }
 const pick = async (page: Page, map: [string, string][]) => { for (const [item, opt] of map) await page.getByLabel(item, { exact: true }).selectOption({ label: opt }); };
 
+const MARKET_ITEMS = [/^Molnár Klára/, /^Kiss Anna/, /^Tóth Bence/, /^A vásár térképes plakátja/, /^A vásár krónikája/, /^A néprajzi sátor/, /^A sütöde/, /^A testvérvárosok/];
 const ALL_ITEMS = [/^Fekete Márton/, /^Szabó Lili/, /^Horváth Gyula/, /^Római tabló/, /^Vándortérkép/, /^Középkori tárló/, /^Karácsonyfa/, /^Vitrin: XIX/, /^Vitrin: naptárak/, /^Az ajándékhozók/, /^Újságkivágás/];
 
 async function solveAll(page: Page, opts: { mistakes?: boolean } = {}) {
@@ -91,6 +92,59 @@ async function solveAll(page: Page, opts: { mistakes?: boolean } = {}) {
   await page.getByRole('radio', { name: /Julián-naptár/ }).check();
   await noHorizontalScroll(page);
   await decideAndProve(page, /A naptárvitrin felirata/);
+
+  // 2. helyszín: adventi vásár
+  await page.getByTestId('go-vasar').click();
+  await expect(page.getByRole('heading', { name: 'Adventi vásár a múzeum előtti téren', level: 2 })).toBeVisible();
+  await page.waitForTimeout(500);
+  await shot(page, '12-adventi-vasar');
+  await noHorizontalScroll(page);
+  await visit(page, MARKET_ITEMS);
+  await expect(page.getByRole('button', { name: /Bizonyítéktár/ })).toContainText('19');
+
+  await openTask(page, 'K7');
+  await expect(page.locator('.map-marker')).toHaveCount(9);
+  await pick(page, [['Drezda', '3. pont'], ['Strasbourg', '4. pont'], ['Budapest', '9. pont'], ['Nápoly', '7. pont'], ['Barcelona', '5. pont'], ['Stockholm', '1. pont']]);
+  await shot(page, '13-vasarterkep');
+  await decideAndProve(page, /A vásár térképes plakátja/);
+
+  await openTask(page, 'K8');
+  for (const [i, t] of ['Münchenben először említenek Szent Miklós-vásárt', 'Drezdában engedélyezik a karácsony előtti szabad vásárt',
+    'Strasbourgban létrejön a „Jézuska vására”, a Christkindelsmärik', 'Egy festett fadoboz felirata először említi a nürnbergi „Kindles-Marck”-ot',
+    'Münchenben először nyomtatnak sorozatban adventi naptárt', 'Budapesten, a Szent István-bazilika előtt először rendeznek adventi vásárt'].entries())
+    await page.getByLabel(`Hányadik: ${t}`).selectOption(String(i + 1));
+  await decideAndProve(page, /A vásár krónikája/);
+
+  await openTask(page, 'K9');
+  await pick(page, [['Borbála napja (december 4.)', 'Vízbe tett cseresznyeág, amely karácsonyra kivirágzik'],
+    ['Luca napja (december 13.)', 'Tizenhárom napig, apránként készülő szék, amelyről a hiedelem szerint felismerhetők a boszorkányok'],
+    ['Betlehemezés', 'Házról házra járva, pásztorjátékként előadják Jézus születését'],
+    ['Regölés', 'István napján legények termékenységvarázsló énekekkel köszöntik a házigazdát'],
+    ['Aprószentek napja (december 28.)', 'Vesszővel „megcsapkodják” egymást, hogy egészségesek legyenek']]);
+  await decideAndProve(page, /Bence terepjegyzete/);
+
+  await openTask(page, 'K10');
+  await pick(page, [['Drezdai Christstollen', 'Első írásos említése egy 1474-es kórházi számla; a vajat egy 1491-es pápai levél engedte bele'],
+    ['Pulsnitzi mézeskalács', '1558-ban kapták meg a pékek a jogot a sütésére; a 17. század óta árulják a drezdai vásáron'],
+    ['Pozsonyi kifli', '2023 óta hungarikum, az EU-ban hagyományos különleges termék'], ['Bejgli', 'A neve írásban csak 1932-ben bukkan fel'],
+    ['Szaloncukor', 'Német polgári szalonok fáiról, fényes papírba csomagolva jutott el hozzánk a 19. század elején']]);
+  await decideAndProve(page, /A sütöde kártyái/);
+
+  await openTask(page, 'K11');
+  await pick(page, [['Fehér ruhás, gyertyakoszorús lány vezeti a december 13-i felvonulást.', 'Svédország'], ['Lucia-napon sáfrányos kalácsot esznek.', 'Svédország'],
+    ['December 8-tól „etetnek” egy mosolygós fatuskót, amely szenteste édességet „hoz”.', 'Katalónia (Spanyolország)'], ['A gyerekek dalban torrót kérnek a fatuskótól.', 'Katalónia (Spanyolország)'],
+    ['Egy híres utca műhelyei betlehemfigurákat készítenek.', 'Olaszország'], ['December 8-án sok család díszíti fel a fát és állítja fel a betlehemet.', 'Olaszország'],
+    ['Itt nyomtattak először sorozatban adventi naptárt.', 'Németország'], ['Itt működik 1434 óta az egyik legrégebbi karácsonyi vásár.', 'Németország']]);
+  await decideAndProve(page, /A testvérvárosok sátra/);
+
+  await openTask(page, 'K12');
+  await pick(page, [['Drezdában 1434-ben a szász választófejedelem engedélyezte a karácsony előtti vásárt.', 'Igazolt tény'], ['Bécsben már 1296-ban karácsonyi vásárt tartottak.', 'Legenda vagy tévhit'],
+    ['A nürnbergi vásár bizonyítottan 1628 óta létezik.', 'Legenda vagy tévhit'], ['Strasbourg Christkindelsmärikje 1570-ben jött létre.', 'Igazolt tény'],
+    ['Az 1491-es pápai „Butterbrief” megtiltotta, hogy vajat tegyenek a stollenbe.', 'Legenda vagy tévhit'], ['A stollen első írásos említése egy 1474-es kórházi számla.', 'Igazolt tény'],
+    ['December 13. a régi Julián-naptár szerint az év leghosszabb éjszakája volt.', 'Igazolt tény'], ['A katalán Tió vízkeresztkor, január 6-án hozza az édességet.', 'Legenda vagy tévhit']]);
+  await shot(page, '14-vasari-legendak');
+  await noHorizontalScroll(page);
+  await decideAndProve(page, /Klára jegyzete/);
 }
 
 async function closeCase(page: Page, mistakes: boolean) {
@@ -116,7 +170,7 @@ async function closeCase(page: Page, mistakes: boolean) {
 }
 
 test('teljes játékút hibás válasszal, segítséggel, lezárással és igazolással', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -139,9 +193,9 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
 
   const results = page.getByTestId('results');
   await expect(results).toBeVisible();
-  // K6: döntés 2. próbára (5) + bizonyíték (5) − 1 tipp (2) = 8; a többi 5 × 15 = 75; záró: 10 + 30/2 = 25 → 108
-  await expect(page.locator('.score-num')).toHaveText('108');
-  await expect(page.getByTestId('result-karacsony')).toContainText('108 / 130 pont • lezárva');
+  // K6: döntés 2. próbára (5) + bizonyíték (5) − 1 tipp (2) = 8; a többi 11 × 15 = 165; záró: 10 + 30/2 = 25 → 198
+  await expect(page.locator('.score-num')).toHaveText('198');
+  await expect(page.getByTestId('result-karacsony')).toContainText('198 / 220 pont • lezárva');
   await shot(page, '07-eredmenylap');
   await noHorizontalScroll(page);
 
@@ -158,7 +212,7 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
   await page.getByLabel('Osztály').fill('10.B');
   const cert = page.getByTestId('certificate');
   await expect(cert).toBeVisible();
-  await expect(cert).toContainText('108 / 130 pont');
+  await expect(cert).toContainText('198 / 220 pont');
   const code = (await page.getByTestId('cert-code').textContent())!.trim();
   expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
   await page.getByRole('button', { name: 'Igazolás képként' }).click();
@@ -179,7 +233,7 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
     await page.getByLabel('Diák neve').fill('kovacs adam');
     await page.getByLabel('Ellenőrző kód').fill(code);
     await page.getByRole('button', { name: 'Ellenőrzés' }).click();
-    await expect(page.getByTestId('verify-ok')).toContainText('108 / 130');
+    await expect(page.getByTestId('verify-ok')).toContainText('198 / 220');
     await page.getByLabel('Diák neve').fill('Nagy Péter');
     await page.getByRole('button', { name: 'Ellenőrzés' }).click();
     await expect(page.getByRole('alert')).toContainText('nem érvényes');
@@ -196,12 +250,12 @@ test('teljes játékút hibás válasszal, segítséggel, lezárással és igazo
   expect(errors).toEqual([]);
 });
 
-test('hibátlan játékút: 130 pont', async ({ page }) => {
-  test.setTimeout(180_000);
+test('hibátlan játékút: 220 pont', async ({ page }) => {
+  test.setTimeout(300_000);
   await start(page);
   await solveAll(page);
   await closeCase(page, false);
-  await expect(page.getByTestId('result-karacsony')).toContainText('130 / 130 pont • lezárva');
+  await expect(page.getByTestId('result-karacsony')).toContainText('220 / 220 pont • lezárva');
 });
 
 test('olvasássegítő: betűtípus és felolvasás működik', async ({ page }) => {
@@ -231,7 +285,7 @@ test('a mentés frissítés után helyreáll', async ({ page }) => {
 
 test('sérült mentés: tájékoztatás és biztonságos újrakezdés', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('tempus-karacsony.save.v1', '{sérült'));
+  await page.evaluate(() => localStorage.setItem('tempus-karacsony-plusz.save.v1', '{sérült'));
   await page.reload();
   await expect(page.getByRole('status')).toContainText('A mentés sérült volt');
   await expect(page.getByRole('button', { name: /^Az összekevert kiállítás/ })).toBeVisible();

@@ -175,7 +175,7 @@ function Certificate({ s }: { s: SaveState }) {
         <>
           <article className="certificate" data-testid="certificate" lang={getLang()}>
             <header>
-              <p className="cert-kicker">{t('TEMPUS • Karácsonyi különkiadás')}</p>
+              <p className="cert-kicker">{t('TEMPUS • Karácsonyi különkiadás – bővített változat')}</p>
               <h3>{t('Teljesítési igazolás')}</h3>
               <p className="cert-game">{cert.title} ({cert.version})</p>
             </header>

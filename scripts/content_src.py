@@ -26,19 +26,28 @@ REFS = {
     'E-fa': R('A karácsonyfa elterjedése (Lukács László, Agria 42)', 'Windsor, 1848 (Illustrated London News)'),
     'E-xix': R('Csendes éj (UNESCO Ausztria)', 'Wichern adventi koszorúja', 'Az első karácsonyi képeslap (V&A)'),
     'E-naptar': R('Julián- és Gergely-naptár'), 'E-ajandek': R('Ajándékhozók Európában'),
+    'E-vterkep': R('Európa karácsonyi vásárai'),
+    'E-kronika': R('Striezelmarkt, 1434 (Dresden város)', 'Christkindelsmärik, 1570 (Strasbourg város)', 'Christkindlesmarkt (Nürnberg város, 2025)', 'Gerhard Lang adventi naptára, 1908'),
+    'E-kutatas': R('Bécs város: a karácsonyi vásár története', 'Nürnberg város sajtóközleménye, 2025. október 23.'),
+    'E-nepszokas': R('Borbála napja (Magyar Néprajzi Lexikon)', 'Luca napja (Magyar Néprajzi Lexikon)'),
+    'E-regos': R('Regösének (Magyar Néprajzi Lexikon)', 'Aprószentek-napi vesszőzés'),
+    'E-sutode': R('Dresdner Christstollen (Európai Bizottság, OFJ)', 'Pulsnitzer Pfefferkuchen (Oberlausitz)'),
+    'E-anna': R('Pozsonyi kifli (Hungarikumok Gyűjteménye)', 'Szaloncukor'),
+    'E-testver': R('Lucia (Visit Sweden, Linköpingi Egyetem)', 'Tió de Nadal (Barcelona város)', 'Presepe, San Gregorio Armeno'),
 }
 def ev(i, title, short, text, src='s-forras', fictional=False, refs=None):
     e = {'id': i, 'title': title, 'short': short, 'text': text, 'sourceId': src if not fictional else 's-jatek', 'fictional': fictional}
     refs = refs or REFS.get(i)
     if refs: e['textbookRefs'] = refs
     return e
-def pz(i, typ, title, prompt, topic, req_ev, req_pz, body, accepted, refs, hints, expl, wrong, ev_prompt, ev_wrong):
-    return {'id': i, 'sceneId': 'kiallitas', 'type': typ, 'title': title, 'prompt': prompt, 'topic': topic,
+def pz(i, typ, title, prompt, topic, req_ev, req_pz, body, accepted, refs, hints, expl, wrong, ev_prompt, ev_wrong, scene='kiallitas'):
+    return {'id': i, 'sceneId': scene, 'type': typ, 'title': title, 'prompt': prompt, 'topic': topic,
             'requiresEvidence': req_ev, 'requiresPuzzles': req_pz, **body, 'wrongFeedback': wrong,
             'evidencePrompt': ev_prompt, 'evidenceAccepted': accepted, 'evidenceWrongFeedback': ev_wrong,
             'hints': hints, 'explanation': expl, 'textbookRefs': refs}
 
-PUZZLE_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6']
+HALL_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6']
+PUZZLE_IDS = HALL_IDS + ['K7', 'K8', 'K9', 'K10', 'K11', 'K12']
 
 chapter = {
     'id': 'karacsony', 'title': 'Az összekevert kiállítás', 'eraLabel': 'A karácsony története', 'seal': '★',
@@ -92,10 +101,29 @@ scenes = [
             description='Hat kép arról, ki hozza az ajándékot Európa különböző országaiban.'),
          hs('h-ujsag', 66.8, 76.5, 'Újságkivágás a padon', type='evidence', evidenceId='E-ujsag',
             description='Egy kivágott cikk a Coca-Cola és a Mikulás kapcsolatáról.')]},
+    {'id': 'vasar', 'chapterId': 'karacsony', 'title': 'Adventi vásár a múzeum előtti téren', 'eraLabel': 'Városi Múzeum, advent harmadik vasárnapja', 'era': 'karacsony',
+     'image': 'assets/scenes/vasar.svg',
+     'imageAlt': 'Illusztráció a múzeum előtti adventi vásárról: fénykapu, faházas standok, karácsonyfa és betlehem a tér közepén, hóesés, elöl három szereplő.',
+     'intro': 'A kiállítás folytatása kint, a téren van: a múzeum adventi vására. A vásári füzetbe is hibák csúsztak – a krónika, a térkép és a sátrak tablói segítenek rendet tenni. Beszélj a szervezővel, a mézeskalácsossal és a néprajzos egyetemistával is!',
+     'requires': HALL_IDS,
+     'hotspots': [
+         hs('h-klara', 20.5, 64, 'Molnár Klára, a vásár szervezője', type='witness', witnessId='w-klara'),
+         hs('h-anna', 50.0, 65, 'Kiss Anna, mézeskalácsos', type='witness', witnessId='w-anna'),
+         hs('h-bence', 79.5, 64, 'Tóth Bence, néprajzos egyetemista', type='witness', witnessId='w-bence'),
+         hs('h-vterkep', 50.0, 13, 'A vásár térképes plakátja', type='evidence', evidenceId='E-vterkep',
+            description='Nagy plakát a fénykapu fölött: Európa híres karácsonyi vásárai.'),
+         hs('h-kronika', 8.5, 40, 'A vásár krónikája', type='evidence', evidenceId='E-kronika',
+            description='Faragott tábla a bejáratnál: a karácsonyi vásárok történetének évszámai.'),
+         hs('h-nepszokas', 29.0, 36, 'A néprajzi sátor tablói', type='evidence', evidenceId='E-nepszokas',
+            description='A sátorban magyar advent- és karácsonyi népszokásokról szóló tablók.'),
+         hs('h-sutode', 71.0, 36, 'A sütöde standja', type='evidence', evidenceId='E-sutode',
+            description='Kártyák a pulton: honnan erednek a vásári sütemények?'),
+         hs('h-testver', 91.5, 40, 'A testvérvárosok sátra', type='evidence', evidenceId='E-testver',
+            description='Európai szokások: Svédország, Katalónia, Olaszország és Németország standja.')]},
     {'id': 'katalogus', 'chapterId': 'karacsony', 'title': 'A kurátor irodája – a katalógus ellenőrzése', 'eraLabel': 'Városi Múzeum, éjfél előtt', 'era': 'karacsony',
      'image': 'assets/scenes/katalogus.svg', 'background': 'assets/scenes/katalogus-bg.webp',
      'imageAlt': 'Illusztráció a kurátori irodáról: téli éjszaka az ablakokban, az asztalon a katalógus kinyomtatott oldalai és nagyító.',
-     'intro': 'Minden feladványt megoldottál. Az asztalon a katalógus öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.',
+     'intro': 'Mind a tizenkét feladványt megoldottad. Az asztalon a katalógus öt kiemelt bejegyzése: egy közülük hamis. Itt zárhatod le az ügyet.',
      'requires': PUZZLE_IDS, 'closesChapter': True, 'hotspots': []}
 ]
 
@@ -112,6 +140,18 @@ witnesses = [
         'Negyven évig tanítottam történelmet. Tudja, a karácsony körül rengeteg a legenda – néha nehéz szétválasztani a tényektől.',
         'Az ember azt hinné, hogy Cromwell egymaga tiltotta be a karácsonyt, vagy hogy Luther állította az első karácsonyfát. Hát nem egészen így volt!',
         'Felírtam magamnak néhány esetet. Vigye csak, hátha segít.'], gives='E-tevhit'),
+    wit('w-klara', 'Molnár Klára', 'a vásár szervezője', 'klara', [
+        'Isten hozta a vásáron! A füzetünkbe beírtuk, hogy Bécsben 1296 óta, Nürnbergben 1628 óta van karácsonyi vásár. Aztán jött a hír, hogy ez nem egészen így van…',
+        'Kikértem a városok saját közleményeit. Kiderült: a régi évszámok egy részét maguk a városok igazították ki.',
+        'Itt a jegyzetem a legfrissebb kutatásokról. Mielőtt bármit kinyomtatunk, ezzel vesse össze!'], gives='E-kutatas'),
+    wit('w-anna', 'Kiss Anna', 'mézeskalácsos', 'anna', [
+        'Kóstolja meg, friss mézeskalács! A szomszéd standon stollent és pozsonyi kiflit is árulnak – mindegyiknek megvan a maga története.',
+        'A vevők mindig kérdezik, mióta van bejgli, honnan jött a szaloncukor. Ezért írtam egy kis jegyzetet a magyar karácsonyi süteményekről.',
+        'Vigye nyugodtan, nekem fejből megy.'], gives='E-anna'),
+    wit('w-bence', 'Tóth Bence', 'néprajzos egyetemista', 'bence', [
+        'Szervusz! A néprajzi sátorban segítek. A tablókon Borbála-napról, Luca-napról és a betlehemezésről olvashatsz.',
+        'Ami a tablókról lemaradt, azt én gyűjtöttem össze: a regölés és az aprószentek-napi vesszőzés karácsony után jön.',
+        'Itt a terepjegyzetem – a népszokásokat mindig a nap és a cselekmény alapján lehet a legjobban azonosítani.'], gives='E-regos'),
 ]
 
 evidence = [
@@ -154,6 +194,39 @@ evidence = [
        'Angliában 1647-ben a parlament – nem Cromwell egymaga – rendeletben eltörölte a karácsony megünneplését; a tilalom 1660-ig tartott. '
        '1914 karácsonyán a nyugati front egyes szakaszain brit és német katonák spontán fegyverszünetet tartottak, és a senki földjén találkoztak. '
        'A Saturnalia nem december 25-én volt, hanem december 17-én kezdődött. Hogy Luther Márton állította volna az első karácsonyfát, arra nincs bizonyíték.', fictional=True),
+    ev('E-vterkep', 'A vásár térképes plakátja', 'Európa híres karácsonyi vásárai',
+       'Drezda – az Elba partján, Szászországban, Kelet-Németországban; itt tartják a Striezelmarktot. Strasbourg – a Rajna bal partján, Elzászban, a mai Franciaország keleti határán. '
+       'Budapest – a Duna partján, a Kárpát-medence közepén; a Bazilika és a Vörösmarty tér vására. Nápoly – Dél-Itáliában, a Tirrén-tenger partján; itt van a betlehemkészítők utcája. '
+       'Barcelona – Katalónia fővárosa, a Földközi-tenger partján, Spanyolország északkeleti sarkában. Stockholm – Svédország fővárosa, a Balti-tenger partján, a Mälaren-tó kifolyásánál.'),
+    ev('E-kronika', 'A vásár krónikája', 'Évszámok a bejárati táblán',
+       'München: 1310-ben említenek először Szent Miklós-vásárt. Drezda: Friedrich szász választófejedelem 1434-ben engedélyezte a karácsony előtti szabad vásárt – ebből lett a Striezelmarkt, Németország egyik legrégebbi karácsonyi vására. '
+       'Strasbourg: 1570-ben jött létre a Christkindelsmärik, a „Jézuska vására”. Nürnberg: a Christkindlesmarkt legrégebbi írásos nyoma egy festett fadoboz felirata; a város 2025-ös közleménye szerint ez 1678-ból való. '
+       'München: Gerhard Lang 1908-ban nyomtatott először sorozatban adventi naptárt. Budapest: a Szent István-bazilika előtti adventi vásárt 2011-ben rendezték meg először.'),
+    ev('E-kutatas', 'Klára jegyzete: amit a városok ma mondanak', 'Bécs és Nürnberg régi évszámai',
+       'Bécs: a városi honlap szerint téves az a vélekedés, hogy már 700 éve karácsonyi vásár volt. 1296-ban I. Albert herceg megújította a város jogait, és ezek bizonyos 14 napos vásárokat engedtek – de ezek nem a karácsonyhoz kötődtek. '
+       'A középkori városi számadásokban karácsonyi vásárnak nincs nyoma; 1626-ból maradt fenn adat bódékról a Stephansdom előtt. '
+       'Nürnberg: a régi fadoboz feliratát sokáig 1628-ra keltezték. A város 2025. októberi közleménye szerint a felirat 1678-ból való, mert a dobozt kapó lány csak 1663-ban született. Így a vásár 2028-ban nem a 400., hanem a 350. évfordulóját ünnepli.', fictional=True),
+    ev('E-nepszokas', 'A néprajzi sátor tablói', 'Advent a magyar népszokásokban',
+       'Borbála napja (december 4.): a vízbe tett cseresznyeág karácsonyra kivirágzott; a hajadon lányok ebből jósoltak a férjhez menésre. '
+       'Luca napja (december 13.): a régi, Julián-naptár szerint ez volt az év leghosszabb éjszakája, ezért sok hiedelem és munkatilalom kötődött hozzá. A Luca széke tizenhárom napig, apránként készült, és a hiedelem szerint az éjféli misén róla lehetett felismerni a boszorkányokat. '
+       'Betlehemezés: advent végén, szenteste környékén gyerekek és legények jártak házról házra, és jelenetekben, pásztorjátékként adták elő Jézus születését.'),
+    ev('E-regos', 'Bence terepjegyzete', 'Karácsony után: regölés és vesszőzés',
+       'Regölés: fő ideje december 26., István napja. Legények jártak házról házra, és termékenységvarázsló regösénekekkel köszöntötték a házigazdát, főleg ahol eladó lány volt. A szokás leginkább a Nyugat-Dunántúlon maradt fenn; első regösénekét 1838-ban közölték nyomtatásban. '
+       'Aprószentek napja (december 28.): vesszővel „megcsapkodták” egymást, hogy egészségesek legyenek – a vesszőzés történetileg az egyik legjobban nyomon követhető szokás. '
+       'Balázsjárás: február 3-án diákok jártak köszönteni és toborozni – ez már nem a karácsonyi ünnepkör része.', fictional=True),
+    ev('E-sutode', 'A sütöde kártyái', 'A vásári sütemények eredete',
+       'Drezdai Christstollen: első írásos említése egy 1474-es számlán szerepel, a drezdai Szent Bertalan-kórház számláján. Advent böjti idő volt, vajat nem lehetett használni; ezt VIII. Ince pápa 1491-ben az úgynevezett Butterbrief („vajlevél”) kiadásával engedélyezte. '
+       'Az EU 2010 óta oltalom alatt álló földrajzi jelzésként védi. '
+       'Pulsnitzi mézeskalács (Pfefferkuchen): 1558-ban kapták meg a pulsnitzi pékek a jogot a sütésére; 1655 óta árulják a drezdai Striezelmarkton.'),
+    ev('E-anna', 'Anna jegyzete', 'Magyar karácsonyi sütemények',
+       'Pozsonyi kifli: diós vagy mákos töltelékű, patkó alakú péksütemény; az EU hagyományos különleges termékként jegyezte be, és 2023 óta hungarikum. A legenda szerint a bejgli kicsi, gyerekeknek szánt változata – ez nem bizonyított. '
+       'Bejgli: a neve írásban csak 1932-ben bukkan fel. '
+       'Szaloncukor: német polgári családok a szalonjukban álló fát fényes papírba csomagolt édességgel díszítették; a szokás a 19. század elején jutott el Magyarországra.', fictional=True),
+    ev('E-testver', 'A testvérvárosok sátra', 'Európai adventi szokások',
+       'Svédország: december 13-án fehér ruhás, gyertyakoszorús Lucia vezeti a felvonulást – a régi Julián-naptár szerint ez volt a leghosszabb éjszaka. Ilyenkor sáfrányos kalácsot (lussekatt) esznek. '
+       'Katalónia: december 8-tól „etetik” a Tió de Nadalt, a mosolygós fatuskót; szenteste a gyerekek bottal ütögetik és énekelnek neki, hogy édességet – például torrót – „hozzon”. '
+       'Olaszország: december 8-án sok család ekkor díszíti fel a fát és állítja fel a betlehemet (presepe); Nápolyban a San Gregorio Armeno utca műhelyei betlehemfigurákról híresek. '
+       'Németország: a drezdai Striezelmarkt 1434 óta létezik, és innen ered a nyomtatott adventi naptár is (München, 1908).'),
 ]
 
 def puzzles():
@@ -243,6 +316,102 @@ def puzzles():
         'Az orosz ortodox egyház a régi Julián-naptár szerint tartja a karácsonyt december 25-én; a Julián-naptár ma 13 nappal jár a Gergely-naptár mögött, ezért ez a nap a mi naptárunkban január 7-re esik. Vízkereszt (január 6.) külön ünnep, a Saturnalia pedig decemberben volt.',
         'Nézd meg újra a naptárvitrin feliratát!',
         'Melyik bizonyítékkal igazolod a döntést?', 'A naptárvitrin felirata kell.'))
+    V = 'vasar'
+    P.append(pz('K7', 'map', 'Hol tartják a híres vásárokat?', 'A vásár plakátjáról lemaradtak a városnevek. Keresd meg a híres karácsonyi vásárok városait a vaktérképen! (Több pont van, mint városnév.)', 'Topográfia',
+        ['E-vterkep'], [],
+        {'map': 'assets/maps/europa.svg', 'mapId': 'europa',
+         'markers': [
+             {'id': 'v1', 'label': '1', 'lon': 18.07, 'lat': 59.33}, {'id': 'v2', 'label': '2', 'lon': 21.01, 'lat': 52.23},
+             {'id': 'v3', 'label': '3', 'lon': 13.74, 'lat': 51.05}, {'id': 'v4', 'label': '4', 'lon': 7.75, 'lat': 48.58},
+             {'id': 'v5', 'label': '5', 'lon': 2.17, 'lat': 41.39}, {'id': 'v6', 'label': '6', 'lon': 12.57, 'lat': 55.68},
+             {'id': 'v7', 'label': '7', 'lon': 14.25, 'lat': 40.85}, {'id': 'v8', 'label': '8', 'lon': -9.14, 'lat': 38.72},
+             {'id': 'v9', 'label': '9', 'lon': 19.04, 'lat': 47.50}],
+         'items': [C('drezda', 'Drezda'), C('strasbourg', 'Strasbourg'), C('budapest', 'Budapest'), C('napoly', 'Nápoly'), C('barcelona', 'Barcelona'), C('stockholm', 'Stockholm')],
+         'solution': {'drezda': 'v3', 'strasbourg': 'v4', 'budapest': 'v9', 'napoly': 'v7', 'barcelona': 'v5', 'stockholm': 'v1'}},
+        ['E-vterkep'], R('Európa karácsonyi vásárai'),
+        ['Stockholm messze északon, a Balti-tenger partján; Barcelona és Nápoly a Földközi-tenger partján van – Barcelona nyugatabbra, az Ibériai-félszigeten.',
+         'Drezda az Elba mentén, Kelet-Németországban; Strasbourg a Rajnánál, a francia–német határon; Budapest a Dunánál, a Kárpát-medence közepén.'],
+        'Stockholm (1) a Balti-tenger partján, Drezda (3) az Elba mentén, Strasbourg (4) a Rajnánál, Barcelona (5) a Földközi-tenger partján, Nápoly (7) Dél-Itáliában, Budapest (9) a Dunánál. Az elterelő pontok: Varsó (2), Koppenhága (6) és Lisszabon (8).',
+        'Vesd össze a pontokat a plakát leírásával: folyók, tengerek, országok!',
+        'Melyik bizonyíték alapján azonosítottad a városokat?', 'A vásár térképes plakátja kell.', scene=V))
+    P.append(pz('K8', 'order', 'A vásárok krónikája', 'A vásári füzet krónikájából kiestek az évszámok. Állítsd időrendbe az eseményeket, a legkorábbitól!', 'Időrend',
+        ['E-kronika'], ['K7'],
+        {'items': [C('munchen', 'Münchenben először említenek Szent Miklós-vásárt'), C('drezda', 'Drezdában engedélyezik a karácsony előtti szabad vásárt'),
+                   C('strasbourg', 'Strasbourgban létrejön a „Jézuska vására”, a Christkindelsmärik'), C('nurnberg', 'Egy festett fadoboz felirata először említi a nürnbergi „Kindles-Marck”-ot'),
+                   C('naptar', 'Münchenben először nyomtatnak sorozatban adventi naptárt'), C('bazilika', 'Budapesten, a Szent István-bazilika előtt először rendeznek adventi vásárt')],
+         'solution': ['munchen', 'drezda', 'strasbourg', 'nurnberg', 'naptar', 'bazilika'], 'orderLabel': 'időrend'},
+        ['E-kronika', 'E-kutatas'], R('Striezelmarkt, 1434 (Dresden város)', 'Christkindelsmärik, 1570 (Strasbourg város)', 'Christkindlesmarkt (Nürnberg város, 2025)'),
+        ['Két esemény a középkorban, kettő a kora újkorban, kettő a 20–21. században történt.',
+         '1310 (München) – 1434 (Drezda) – 1570 (Strasbourg) – 1678 (Nürnberg) – 1908 (adventi naptár) – 2011 (Bazilika).'],
+        'München, Szent Miklós-vásár (1310) – Drezda, a Striezelmarkt engedélyezése (1434) – Strasbourg, Christkindelsmärik (1570) – Nürnberg, a fadoboz felirata (a 2025-ös kutatás szerint 1678) – Gerhard Lang nyomtatott adventi naptára (1908) – az első adventi vásár a budapesti Bazilikánál (2011).',
+        'Vesd össze a sorrendet a krónika évszámaival – és nézd meg Klára jegyzetét a nürnbergi dobozról!',
+        'Melyik bizonyítékkal igazolod az időrendet?', 'A vásár krónikája vagy Klára jegyzete kell.', scene=V))
+    P.append(pz('K9', 'match', 'Melyik népszokás?', 'A néprajzi sátor tablóiról leestek a címek. Párosítsd a népszokásokat a leírásukkal! (Egy leírás felesleges.)', 'Magyar népszokások',
+        ['E-nepszokas', 'E-regos'], [],
+        {'left': [C('borbala', 'Borbála napja (december 4.)'), C('luca', 'Luca napja (december 13.)'), C('betlehem', 'Betlehemezés'),
+                  C('regoles', 'Regölés'), C('aprosz', 'Aprószentek napja (december 28.)')],
+         'right': [C('r-ag', 'Vízbe tett cseresznyeág, amely karácsonyra kivirágzik'),
+                   C('r-szek', 'Tizenhárom napig, apránként készülő szék, amelyről a hiedelem szerint felismerhetők a boszorkányok'),
+                   C('r-pasztor', 'Házról házra járva, pásztorjátékként előadják Jézus születését'),
+                   C('r-regos', 'István napján legények termékenységvarázsló énekekkel köszöntik a házigazdát'),
+                   C('r-vesszo', 'Vesszővel „megcsapkodják” egymást, hogy egészségesek legyenek'),
+                   C('r-balazs', 'Február 3-án diákok járnak köszönteni és toborozni')],
+         'solution': {'borbala': 'r-ag', 'luca': 'r-szek', 'betlehem': 'r-pasztor', 'regoles': 'r-regos', 'aprosz': 'r-vesszo'}},
+        ['E-nepszokas', 'E-regos'], R('Borbála napja (Magyar Néprajzi Lexikon)', 'Luca napja (Magyar Néprajzi Lexikon)', 'Regösének (Magyar Néprajzi Lexikon)'),
+        ['Három szokás adventben van, kettő karácsony után. A februári leírás nem a karácsonyi ünnepkörhöz tartozik.',
+         'A kivirágzó ág Borbáláé, a szék Lucáé; a regösök István napján (december 26.) járnak, a vesszőzés aprószentek napján.'],
+        'Borbála napja – a kivirágzó cseresznyeág; Luca napja – a tizenhárom napig készülő Luca széke; betlehemezés – Jézus születésének pásztorjátéka; regölés – István-napi termékenységvarázsló regösénekek; aprószentek napja – egészségvarázsló vesszőzés. A február 3-i balázsjárás leírása felesleges volt.',
+        'Olvasd el újra a néprajzi tablókat és Bence terepjegyzetét!',
+        'Melyik bizonyítékkal igazolod a párosítást?', 'A néprajzi sátor tablói vagy Bence terepjegyzete kell.', scene=V))
+    P.append(pz('K10', 'match', 'Honnan ered a sütemény?', 'A sütöde kártyáit összekeverték. Párosítsd a süteményeket a történetükkel! (Egy leírás felesleges.)', 'Ételek és italok',
+        ['E-sutode', 'E-anna'], [],
+        {'left': [C('stollen', 'Drezdai Christstollen'), C('pulsnitz', 'Pulsnitzi mézeskalács'), C('pozsonyi', 'Pozsonyi kifli'),
+                  C('bejgli', 'Bejgli'), C('szalon', 'Szaloncukor')],
+         'right': [C('r-1474', 'Első írásos említése egy 1474-es kórházi számla; a vajat egy 1491-es pápai levél engedte bele'),
+                   C('r-1558', '1558-ban kapták meg a pékek a jogot a sütésére; a 17. század óta árulják a drezdai vásáron'),
+                   C('r-hungarikum', '2023 óta hungarikum, az EU-ban hagyományos különleges termék'),
+                   C('r-1932', 'A neve írásban csak 1932-ben bukkan fel'),
+                   C('r-szalon', 'Német polgári szalonok fáiról, fényes papírba csomagolva jutott el hozzánk a 19. század elején'),
+                   C('r-pesti', 'Az 1848-as forradalom napján egy pesti cukrász alkotta meg')],
+         'solution': {'stollen': 'r-1474', 'pulsnitz': 'r-1558', 'pozsonyi': 'r-hungarikum', 'bejgli': 'r-1932', 'szalon': 'r-szalon'}},
+        ['E-sutode', 'E-anna'], R('Dresdner Christstollen (Európai Bizottság, OFJ)', 'Pulsnitzer Pfefferkuchen (Oberlausitz)', 'Pozsonyi kifli (Hungarikumok Gyűjteménye)'),
+        ['Két sütemény német, három magyar karácsonyi édesség. Az „1848-as” történet egyik kártyán sem szerepel.',
+         'A Butterbrief a stollenhez, az 1558-as jog a pulsnitzi mézeskalácshoz, a hungarikum-cím a pozsonyi kiflihez tartozik.'],
+        'Drezdai Christstollen – 1474-es számla, 1491-es Butterbrief; pulsnitzi mézeskalács – 1558-as sütési jog, 1655 óta a Striezelmarkton; pozsonyi kifli – hungarikum (2023), EU hagyományos különleges termék; bejgli – neve írásban 1932-ben bukkan fel; szaloncukor – német polgári szalonok fáiról jutott el hozzánk a 19. század elején. Az 1848-as „pesti cukrász” története kitalált, felesleges leírás volt.',
+        'Vesd össze a párosítást a sütöde kártyáival és Anna jegyzetével!',
+        'Melyik bizonyítékkal igazolod a párosítást?', 'A sütöde kártyái vagy Anna jegyzete kell.', scene=V))
+    P.append(pz('K11', 'classify', 'Melyik ország szokása?', 'A testvérvárosok sátrában összekeveredtek a kártyák. Sorold be őket a megfelelő ország standjához!', 'Európai szokások',
+        ['E-testver'], ['K9'],
+        {'items': [C('lucia', 'Fehér ruhás, gyertyakoszorús lány vezeti a december 13-i felvonulást.'), C('lussekatt', 'Lucia-napon sáfrányos kalácsot esznek.'),
+                   C('tio', 'December 8-tól „etetnek” egy mosolygós fatuskót, amely szenteste édességet „hoz”.'), C('torro', 'A gyerekek dalban torrót kérnek a fatuskótól.'),
+                   C('presepe', 'Egy híres utca műhelyei betlehemfigurákat készítenek.'), C('dec8', 'December 8-án sok család díszíti fel a fát és állítja fel a betlehemet.'),
+                   C('naptar', 'Itt nyomtattak először sorozatban adventi naptárt.'), C('striezel', 'Itt működik 1434 óta az egyik legrégebbi karácsonyi vásár.')],
+         'categories': [C('se', 'Svédország'), C('cat', 'Katalónia (Spanyolország)'), C('it', 'Olaszország'), C('de', 'Németország')],
+         'solution': {'lucia': 'se', 'lussekatt': 'se', 'tio': 'cat', 'torro': 'cat', 'presepe': 'it', 'dec8': 'it', 'naptar': 'de', 'striezel': 'de'}},
+        ['E-testver', 'E-kronika'], R('Lucia (Visit Sweden, Linköpingi Egyetem)', 'Tió de Nadal (Barcelona város)', 'Presepe, San Gregorio Armeno'),
+        ['Minden országhoz két kártya tartozik. Két szokás is december 8-án kezdődik: az egyik Katalóniában, a másik Olaszországban.',
+         'Lucia és a sáfrányos kalács svéd; a fatuskó és a torró katalán; a nápolyi betlehemes utca olasz; az adventi naptár és az 1434-es vásár német.'],
+        'Svédország: Lucia-felvonulás december 13-án és a sáfrányos lussekatt. Katalónia: a Tió de Nadal, amelyet december 8-tól „etetnek”, és a torró a dalában. Olaszország: Nápoly betlehemes utcája (San Gregorio Armeno) és a december 8-i fa- és betlehemállítás. Németország: az első sorozatban nyomtatott adventi naptár (München, 1908) és a drezdai Striezelmarkt (1434).',
+        'Olvasd el újra a testvérvárosok sátrának leírását!',
+        'Melyik bizonyítékkal igazolod a besorolást?', 'A testvérvárosok sátra vagy a vásár krónikája kell.', scene=V))
+    P.append(pz('K12', 'classify', 'Vásári legendák', 'A vásári füzetbe nyolc „érdekesség” került. Döntsd el mindegyikről: igazolt tény, vagy legenda, tévhit?', 'Forráskritika',
+        ['E-kutatas'], ['K8', 'K10'],
+        {'items': [C('drezda', 'Drezdában 1434-ben a szász választófejedelem engedélyezte a karácsony előtti vásárt.'),
+                   C('becs', 'Bécsben már 1296-ban karácsonyi vásárt tartottak.'),
+                   C('nurnberg', 'A nürnbergi vásár bizonyítottan 1628 óta létezik.'),
+                   C('strasbourg', 'Strasbourg Christkindelsmärikje 1570-ben jött létre.'),
+                   C('butter', 'Az 1491-es pápai „Butterbrief” megtiltotta, hogy vajat tegyenek a stollenbe.'),
+                   C('stollen', 'A stollen első írásos említése egy 1474-es kórházi számla.'),
+                   C('lucia', 'December 13. a régi Julián-naptár szerint az év leghosszabb éjszakája volt.'),
+                   C('tio', 'A katalán Tió vízkeresztkor, január 6-án hozza az édességet.')],
+         'categories': [C('teny', 'Igazolt tény'), C('legenda', 'Legenda vagy tévhit')],
+         'solution': {'drezda': 'teny', 'becs': 'legenda', 'nurnberg': 'legenda', 'strasbourg': 'teny', 'butter': 'legenda', 'stollen': 'teny', 'lucia': 'teny', 'tio': 'legenda'}},
+        ['E-kutatas', 'E-kronika', 'E-sutode', 'E-testver', 'E-nepszokas'], R('Bécs város: a karácsonyi vásár története', 'Nürnberg város sajtóközleménye, 2025. október 23.', 'Dresdner Christstollen (Európai Bizottság, OFJ)'),
+        ['Négy állítás tény, négy tévhit. Klára jegyzete két régi évszámot is kiigazít.',
+         'Bécsben 1296-ban nem karácsonyi vásár volt; a nürnbergi doboz 1678-as; a Butterbrief engedélyezte a vajat; a Tió szenteste „hoz”.'],
+        'Igazolt tény: Drezda 1434, Strasbourg 1570, a stollen 1474-es kórházi számlája és az, hogy december 13. a Julián-naptár szerint a leghosszabb éjszaka volt. Tévhit: Bécs városa szerint az 1296-os vásárok nem karácsonyi vásárok voltak; a nürnbergi doboz felirata a 2025-ös kutatás szerint 1678-as, nem 1628-as; a Butterbrief engedélyezte, nem tiltotta a vajat; a Tió szenteste, nem vízkeresztkor „hozza” az édességet.',
+        'Vesd össze az állításokat Klára jegyzetével, a krónikával és a standok kártyáival – figyelj az évszámokra!',
+        'Melyik bizonyítékkal igazolod a döntéseidet?', 'Klára jegyzete vagy egy olyan felirat kell, amely valamelyik állítást igazolja vagy cáfolja (krónika, sütöde, testvérvárosok sátra, néprajzi tablók).', scene=V))
     return P
 
 def write(path, data):
@@ -264,15 +433,16 @@ PHOTO_CREDITS = ('Képek (Wikimedia Commons; körbevágva, átméretezve): a 354
                  'A Csendes éj-kápolna, Oberndorf – High Contrast, CC BY 3.0 DE.')
 
 campaign = {
-    'id': 'tempus-karacsony', 'version': '0.1.0', 'title': 'TEMPUS',
-    'subtitle': 'Karácsonyi különkiadás – a karácsony története',
+    'id': 'tempus-karacsony-plusz', 'version': '0.1.0', 'title': 'TEMPUS',
+    'subtitle': 'Karácsonyi különkiadás – a kiállítás és az adventi vásár (bővített változat)',
     'briefing': {'speaker': 'Éva, a kiállítás kurátora', 'portrait': 'assets/portraits/eva.svg', 'lines': [
         'Jó estét! Örülök, hogy segít: holnap nyílik „A karácsony története” kiállításunk, de baj van.',
         'Valaki leszedte a képek feliratait, összekeverte az idővonalat, és a katalógusba is becsempészett egy hamis állítást.',
         'A teremben minden ott van, amire szüksége lehet: tablók, tárlók, vitrinek, a vándortérkép és az ajándékhozók tablója. Beszéljen Mártonnal, Lilivel és Horváth tanár úrral is!',
-        'Minden döntését bizonyítékkal támassza alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhet. Boldog karácsonyt!']},
+        'Ha a teremmel végzett, menjen ki a múzeum előtti adventi vásárra: a vásári füzetünkbe is hibák csúsztak. Klára, a szervező, mindenben segít.',
+        'Minden döntését bizonyítékkal támassza alá. Tizenkét feladvány és egy záró ügy vár – nagyjából 60–80 perc. Boldog karácsonyt!']},
     'sources': [
-        {'id': 's-forras', 'title': 'Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja)',
+        {'id': 's-forras', 'title': 'Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja); Dresden, Strasbourg, Nürnberg és Bécs városának honlapja; Európai Bizottság (Dresdner Christstollen OFJ); Oberlausitz turisztikai oldala (Pulsnitz); Hungarikumok Gyűjteménye (pozsonyi kifli); Magyar Néprajzi Lexikon (MEK); Visit Sweden, Linköpingi Egyetem (Lucia); Barcelona városa (Tió de Nadal)',
          'rights': 'A tények saját szavakkal összefoglalva, oktatási célra.', 'note': PHOTO_CREDITS},
         {'id': 's-terkep', 'title': 'Vaktérkép: Natural Earth 1:50 m országhatárai (közkincs), saját szerkesztés', 'rights': 'Natural Earth – közkincs.'},
         {'id': 's-jatek', 'title': 'Játékbeli rekonstrukció', 'rights': 'A játék saját, fiktív szövege; nem valódi dokumentum.',

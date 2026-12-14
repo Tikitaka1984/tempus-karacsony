@@ -1,8 +1,8 @@
 {
-  "id": "tempus-karacsony",
+  "id": "tempus-karacsony-plusz",
   "version": "0.1.0",
   "title": "TEMPUS",
-  "subtitle": "Karácsonyi különkiadás – a karácsony története",
+  "subtitle": "Karácsonyi különkiadás – a kiállítás és az adventi vásár (bővített változat)",
   "briefing": {
     "speaker": "Éva, a kiállítás kurátora",
     "portrait": "assets/portraits/eva.svg",
@@ -10,13 +10,14 @@
       "Jó estét! Örülök, hogy segít: holnap nyílik „A karácsony története” kiállításunk, de baj van.",
       "Valaki leszedte a képek feliratait, összekeverte az idővonalat, és a katalógusba is becsempészett egy hamis állítást.",
       "A teremben minden ott van, amire szüksége lehet: tablók, tárlók, vitrinek, a vándortérkép és az ajándékhozók tablója. Beszéljen Mártonnal, Lilivel és Horváth tanár úrral is!",
-      "Minden döntését bizonyítékkal támassza alá. Hat feladvány és egy záró ügy vár – nagyjából egy tanóra alatt végezhet. Boldog karácsonyt!"
+      "Ha a teremmel végzett, menjen ki a múzeum előtti adventi vásárra: a vásári füzetünkbe is hibák csúsztak. Klára, a szervező, mindenben segít.",
+      "Minden döntését bizonyítékkal támassza alá. Tizenkét feladvány és egy záró ügy vár – nagyjából 60–80 perc. Boldog karácsonyt!"
     ]
   },
   "sources": [
     {
       "id": "s-forras",
-      "title": "Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja)",
+      "title": "Ellenőrzött források: Britannica; Victoria and Albert Museum; UNESCO Ausztria (Csendes éj); National Army Museum; Imperial War Museum; The Coca-Cola Company történeti oldala; Bálint Sándor: Ünnepi kalendárium (MEK); Lukács László: A karácsonyfa elterjedése (Agria 42, 2006); evangelisch.de (Wichern adventi koszorúja); Dresden, Strasbourg, Nürnberg és Bécs városának honlapja; Európai Bizottság (Dresdner Christstollen OFJ); Oberlausitz turisztikai oldala (Pulsnitz); Hungarikumok Gyűjteménye (pozsonyi kifli); Magyar Néprajzi Lexikon (MEK); Visit Sweden, Linköpingi Egyetem (Lucia); Barcelona városa (Tió de Nadal)",
       "rights": "A tények saját szavakkal összefoglalva, oktatási célra.",
       "note": "Képek (Wikimedia Commons; körbevágva, átméretezve): a 354-es naptár decemberi lapja – Filocalus, közkincs; Giotto: A grecciói betlehem (Assisi, 1295 k.) – közkincs; John Callcott Horsley: az első karácsonyi képeslap (1843) – közkincs; J. L. Williams: A windsori kastély karácsonyfája (Illustrated London News, 1848) – közkincs; Thomas Nast: Merry Old Santa Claus (1881) – közkincs; A Csendes éj-kápolna, Oberndorf – High Contrast, CC BY 3.0 DE."
     },

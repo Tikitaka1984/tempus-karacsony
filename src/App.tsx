@@ -22,6 +22,7 @@ type View = 'game' | 'results' | 'teacher';
 
 /** Nyelvválasztó (HU / EN / DE / IT): natív lenyíló lista, telefonon is jól kezelhető. */
 function LangSelect({ lang, onChange, compact = false }: { lang: Lang; onChange: (l: Lang) => void; compact?: boolean }) {
+  if (LANGS.length < 2) return null;
   return (
     <label className={`lang-select${compact ? ' compact' : ''}`}>
       <span className="sr-only">Nyelv / Language / Sprache / Lingua</span>

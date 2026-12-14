@@ -18,7 +18,7 @@ describe('felület', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Fekete Márton, restaurátor' })[0]);
     expect(screen.getByText(/leszedte a feliratokat/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /Bizonyítéktár/ }));
-    expect(screen.getByRole('dialog', { name: /Bizonyítéktár \(1\/11\)/ })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /Bizonyítéktár \(1\/19\)/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Márton leltára' })).toBeTruthy();
   });
 

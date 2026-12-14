@@ -1,12 +1,6 @@
 // ContentLoader – a fejezetenkénti tartalomcsomagok összefűzése és ellenőrzése.
 import meta from '../../content/campaign.json';
 import karacsony from '../../content/karacsony/karacsony.json';
-import metaEn from '../../content/campaign.en.json';
-import karacsonyEn from '../../content/karacsony/karacsony.en.json';
-import metaDe from '../../content/campaign.de.json';
-import karacsonyDe from '../../content/karacsony/karacsony.de.json';
-import metaIt from '../../content/campaign.it.json';
-import karacsonyIt from '../../content/karacsony/karacsony.it.json';
 import type { Lang } from '../i18n';
 import type { Campaign, Chapter, Evidence, Puzzle, Scene, Witness } from './types';
 import { isSealed } from './secure';
@@ -133,11 +127,5 @@ export function validateCampaign(c: Campaign): string[] {
 
 export const campaign = assemble(meta, [karacsony as unknown as ChapterPack]);
 export const contentErrors = validateCampaign(campaign);
-/** Angol nyelvű változat: ugyanaz a tartalom az .en.json rétegekkel. */
-const translated = (m: unknown, k: unknown) => assemble(overlay(meta, m), [overlay(karacsony as unknown as ChapterPack, k)]);
-export const campaignEn = translated(metaEn, karacsonyEn);
-export const campaignDe = translated(metaDe, karacsonyDe);
-export const campaignIt = translated(metaIt, karacsonyIt);
-const BY_LANG: Record<Lang, Campaign> = { hu: campaign, en: campaignEn, de: campaignDe, it: campaignIt };
-/** A választott nyelvű kampány (azonosítók és megoldások mindegyikben azonosak). */
-export const campaignFor = (l: Lang): Campaign => BY_LANG[l];
+/** A bővített változat csak magyar nyelvű: minden nyelvkódra a magyar kampányt adja. */
+export const campaignFor = (_l: Lang): Campaign => campaign;

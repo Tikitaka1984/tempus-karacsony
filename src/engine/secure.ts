@@ -43,7 +43,7 @@ export const evSalt = (id: string) => `${id}#ev`;
 export const finalSalt = (id: string) => `${id}#final`;
 
 // ---- magyarázatok kódolása (UTF-8 → XOR → base64) ----
-const KEY = 'TEMPUS-Karacsony';
+const KEY = 'TEMPUS-KaracsonyPlusz';
 const toB64 = (bytes: Uint8Array) => { let s = ''; bytes.forEach(b => (s += String.fromCharCode(b))); return btoa(s); };
 const fromB64 = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const xor = (bytes: Uint8Array) => bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length));

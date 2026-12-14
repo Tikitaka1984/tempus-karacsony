@@ -29,11 +29,10 @@ test('diákváltozat: tanári felület és megoldókulcs nélkül', async ({ pag
     expect(src, leak).not.toContain(leak);
 });
 
-test('diákváltozat angolul: nyelvváltó működik, megoldás továbbra sincs', async ({ page }) => {
+test('csak magyar változat: nincs nyelvválasztó', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByTestId('lang-select').selectOption('en');
-  await expect(page.getByRole('button', { name: /^The Mixed-up Exhibition/ })).toBeVisible();
-  await expect(page.getByText('Tanári nézet')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Az összekevert kiállítás/ })).toBeVisible();
+  await expect(page.getByTestId('lang-select')).toHaveCount(0);
 });

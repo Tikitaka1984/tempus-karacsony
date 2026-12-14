@@ -9,10 +9,7 @@ import { IT } from './i18n.it';
 export type Lang = 'hu' | 'en' | 'de' | 'it';
 export const LANGS: { code: Lang; name: string; locale: string }[] = [
   { code: 'hu', name: 'Magyar', locale: 'hu-HU' },
-  { code: 'en', name: 'English', locale: 'en-GB' },
-  { code: 'de', name: 'Deutsch', locale: 'de-DE' },
-  { code: 'it', name: 'Italiano', locale: 'it-IT' },
-];
+];  // a bővített változat csak magyar nyelvű
 const DICTS: Record<Lang, Record<string, string>> = { hu: {}, en: EN, de: DE, it: IT };
 const KEY = 'tempus.lang';
 const isLang = (v: unknown): v is Lang => LANGS.some(l => l.code === v);

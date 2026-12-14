@@ -166,6 +166,9 @@ CAST = {
     'lili':   dict(hair='#b4532a', dress='#2f7a4c', shirt=None, trousers=None, shoes='#7a2430', lanyard=RED, pony=True),
     'gyula':  dict(hair='#e9e4dc', bald=True, mustache='#e9e4dc', coat='#7a6a3e', shirt='#f1e6d2', tie=RED, trousers='#55503e', shoes='#2a1a12', glasses=True, cane=True),
     'eva':    dict(hair='#a7a3a0', bob=True, coat=RED2, shirt='#f6ead0', glasses=True, pearls=True),
+    'klara':  dict(hair='#2a1a14', bob=True, coat='#2f5a8a', shirt='#f6ead0', trousers='#2b2f3e', shoes='#3a1a12', scarf=RED, clip=True),
+    'anna':   dict(hair='#c98a3a', bun=True, coat='#8a3a2a', shirt='#f6ead0', apron='#f4ece0', trousers='#4a3a2e', shoes='#2a1a12', heart=True),
+    'bence':  dict(hair='#5a3a22', beanie=GREEN, beard='#5a3a22', coat='#6a5a2e', shirt='#f1e6d2', trousers='#3b3b46', shoes='#2a1a12', glasses=True, scarf=GOLD, book=True),
 }
 
 def face(o, s=1.0):
@@ -175,6 +178,8 @@ def face(o, s=1.0):
     hair = o.get('hair', '#3a2418')
     if o.get('bob'):
         g.append(P(f'M{-r*1.12:.1f} {r*0.55:.1f} Q{-r*1.25:.1f} {-r*1.2:.1f} 0 {-r*1.12:.1f} Q{r*1.25:.1f} {-r*1.2:.1f} {r*1.12:.1f} {r*0.55:.1f} Z', hair, sh=3))
+    if o.get('bun'):
+        g.append(C(0, -r * 1.12, r * 0.38, hair, sh=3))
     if o.get('pony'):
         g.append(G(P(f'M{r*0.6:.1f} {-r*0.7:.1f} Q{r*1.9:.1f} {-r*0.5:.1f} {r*1.5:.1f} {r*0.9:.1f} Q{r*1.2:.1f} {r*0.2:.1f} {r*0.5:.1f} {-r*0.3:.1f}Z', hair, sh=3), 'pony'))
     g.append(C(-r * 0.98, r * 0.08, r * 0.2, SKIN2, sh=0) + C(r * 0.98, r * 0.08, r * 0.2, SKIN2, sh=0))
@@ -204,6 +209,9 @@ def face(o, s=1.0):
         g.append(f'<path d="M{-r*0.2:.1f} {r*0.5:.1f} q{r*0.2:.1f} {r*0.14:.1f} {r*0.4:.1f} 0" stroke="{INK}" stroke-width="{3.4*s:.1f}" fill="#b23a3a" stroke-linecap="round"/>')
     else:
         g.append(f'<path d="M{-r*0.26:.1f} {r*0.42:.1f} q{r*0.26:.1f} {r*0.26:.1f} {r*0.52:.1f} 0" stroke="{INK}" stroke-width="{3.6*s:.1f}" fill="#b23a3a" stroke-linecap="round"/>')
+    if o.get('beanie'):
+        g.append(P(f'M{-r*1.04:.1f} {-r*0.18:.1f} Q{-r*1.0:.1f} {-r*1.32:.1f} 0 {-r*1.3:.1f} Q{r*1.0:.1f} {-r*1.32:.1f} {r*1.04:.1f} {-r*0.18:.1f}Z', o['beanie'], sh=3))
+        g.append(R(-r * 1.08, -r * 0.4, r * 2.16, r * 0.3, GREEN2, rx=r * 0.12, sh=0) + C(0, -r * 1.36, r * 0.2, CREAM, sh=2))
     if o.get('mustache'):
         g.append(P(f'M0 {r*0.3:.1f} Q{-r*0.3:.1f} {r*0.18:.1f} {-r*0.5:.1f} {r*0.44:.1f} Q{-r*0.2:.1f} {r*0.4:.1f} 0 {r*0.36:.1f} Q{r*0.2:.1f} {r*0.4:.1f} {r*0.5:.1f} {r*0.44:.1f} Q{r*0.3:.1f} {r*0.18:.1f} 0 {r*0.3:.1f}Z', o['mustache'], sh=0))
     return ''.join(g)
@@ -236,6 +244,8 @@ def toon(key, x, base, extra=''):
     if o.get('pearls'):
         up.append(''.join(f'<circle cx="{-24 + i * 8}" cy="{-212 + abs(i - 3) ** 1.6 * -1.4}" r="3.4" fill="#fff8ec" stroke="#cbbfa8" stroke-width=".8"/>' for i in range(7)))
     up.append(R(-11, -246, 22, 26, SKIN2, rx=6, sh=0))
+    if o.get('scarf'):
+        up.append(R(-30, -236, 60, 22, o['scarf'], rx=10, sh=3) + R(10, -222, 18, 58, o['scarf'], rx=6, sh=3) + ''.join(f'<path d="M{12 + i * 5} -166 v10" stroke="{o["scarf"]}" stroke-width="3"/>' for i in range(3)))
     arm = o.get('dress') and o['dress'] or o.get('coat')
     # karok
     left = P('M-50 -214 Q-74 -180 -70 -128', 'none', sh=0).replace('fill="none"', f'fill="none" stroke="{arm}" stroke-width="24" stroke-linecap="round"') + C(-70, -122, 13, SKIN, sh=2)
@@ -246,12 +256,21 @@ def toon(key, x, base, extra=''):
         right = P('M50 -214 Q74 -180 70 -128', 'none', sh=0).replace('fill="none"', f'fill="none" stroke="{arm}" stroke-width="24" stroke-linecap="round"') + C(70, -122, 13, SKIN, sh=2)
     if key == 'marton':
         right += G(R(52, -178, 54, 70, CREAM, rx=4, sh=4, transform='rotate(8 79 -143)') + ''.join(f'<path d="M{62} {-160 + i * 11} h{34 - (i % 2) * 10}" stroke="#7a6a5a" stroke-width="3" transform="rotate(8 79 -143)"/>' for i in range(5)), 'flutter')
+    if o.get('clip'):
+        right += G(R(52, -184, 50, 66, '#8a5a34', rx=5, sh=4) + R(58, -176, 38, 52, CREAM, rx=2, sh=0) + R(68, -190, 18, 10, '#b0b0b8', rx=3, sh=0)
+                   + ''.join(f'<path d="M64 {-166 + i * 10} h{26 - (i % 2) * 8}" stroke="#7a6a5a" stroke-width="3"/>' for i in range(4)), 'flutter')
+    if o.get('heart'):
+        right += G(f'<path d="M86 -150 V-128" stroke="{RED}" stroke-width="3"/>' + P('M86 -96 C60 -112 62 -134 78 -134 C84 -134 86 -128 86 -126 C86 -128 88 -134 94 -134 C110 -134 112 -112 86 -96Z', '#a8642c', sh=3)
+                   + f'<path d="M74 -122 q12 10 24 0" stroke="#fff3e0" stroke-width="3" fill="none"/>', 'swing')
+    if o.get('book'):
+        left += G(R(-104, -168, 46, 58, '#7a2430', rx=4, sh=4) + R(-98, -162, 34, 46, '#f4e7c8', rx=2, sh=0)
+                  + ''.join(f'<path d="M-94 {-152 + i * 9} h{24 - (i % 2) * 8}" stroke="#7a6a5a" stroke-width="2.4"/>' for i in range(4)), 'flutter')
     if o.get('cane'):
         left = f'<path d="M-78 -126 L-86 -2 M-78 -126 q-18 -10 -24 6" stroke="#5a3a1e" stroke-width="7" fill="none" stroke-linecap="round"/>' + left
     up.append(left + right)
-    head = G(face(o), {'gyula': 'nod', 'lili': 'tilt'}.get(key, 'tilt'), style=delay(-1.3 if key == 'marton' else 0))
+    head = G(face(o), {'gyula': 'nod', 'lili': 'tilt', 'bence': 'nod'}.get(key, 'tilt'), style=delay(-1.3 if key in ('marton', 'anna') else 0))
     up.append(G(head, transform='translate(0,-292)'))
-    g.append(G(''.join(up), 'breath', style=delay({'marton': 0, 'lili': -1.1, 'gyula': -2.2}[key])))
+    g.append(G(''.join(up), 'breath', style=delay({'marton': 0, 'lili': -1.1, 'gyula': -2.2, 'klara': -0.6, 'anna': -1.7, 'bence': -2.8}.get(key, 0))))
     g.append(extra)
     return G(''.join(g), transform=f'translate({x},{base})')
 
@@ -454,9 +473,98 @@ def katalogus():
     return scene_svg('Papírkivágásos, rajzfilmes kurátori iroda téli éjszakán: hóesés az ablakokban, hold, lengő ingájú óra, íróasztalon a katalógus öt kinyomtatott lapja, nagyító, gőzölgő bögre, lámpa és alvó macska',
                      'A KURÁTOR IRODÁJA · A KATALÓGUS VÉGSŐ ELLENŐRZÉSE', ''.join(b))
 
+# ---------------------------------------------------------------- 3. jelenet: adventi vásár
+def hut(x, w, roof, wall, top=250, base=640):
+    """Faház-stand: falapok, cakkos tető, pult."""
+    g = R(x, top + 40, w, base - top - 40, wall, rx=4, sh=8, op=.45)
+    g += ''.join(f'<path d="M{x + k} {top + 44} V{base}" stroke="#00000022" stroke-width="3"/>' for k in range(18, w, 22))
+    g += P(f'M{x - 26} {top + 52} L{x + w / 2} {top - 26} L{x + w + 26} {top + 52}Z', roof, sh=6, op=.45)
+    g += P(f'M{x - 26} {top + 52} ' + ' '.join(f'L{x - 26 + (k + 0.5) * (w + 52) / 8:.0f} {top + 70} L{x - 26 + (k + 1) * (w + 52) / 8:.0f} {top + 52}' for k in range(8)) + 'Z', CREAM, sh=0)
+    g += P(f'M{x - 18} {top + 50} L{x + w / 2} {top - 16}', 'none', sh=0).replace('fill="none"', f'fill="none" stroke="{CREAM}" stroke-width="7" stroke-linecap="round"')
+    g += P(f'M{x + w / 2} {top - 16} L{x + w + 18} {top + 50}', 'none', sh=0).replace('fill="none"', f'fill="none" stroke="{CREAM}" stroke-width="7" stroke-linecap="round"')
+    g += R(x - 10, base - 120, w + 20, 18, '#6a3e1e', rx=4, sh=5)
+    return g
+
+def bulbs(x0, x1, y0, sag=16, n=None, phase=0):
+    n = n or int((x1 - x0) / 34)
+    out = f'<path d="M{x0} {y0} Q{(x0 + x1) / 2} {y0 + sag * 2} {x1} {y0}" stroke="#20120c" stroke-width="2" fill="none"/>'
+    for i in range(1, n):
+        t = i / n
+        x = x0 + (x1 - x0) * t
+        y = y0 + sag * 4 * t * (1 - t) + 6
+        col = ['#ffd75a', '#ff6b5a', '#7fe0a0', '#7ac6ff'][(i + phase) % 4]
+        out += f'<g class="tw" style="{delay(-((i + phase) * 0.37) % 1.8)}"><circle cx="{x:.0f}" cy="{y:.0f}" r="11" fill="url(#halo)"/><ellipse cx="{x:.0f}" cy="{y:.0f}" rx="4.5" ry="7" fill="{col}"/></g>'
+    return out
+
+def vasar():
+    b = [R(0, 0, W, 660, 'url(#night)', sh=0)]
+    b.append(''.join(f'<circle cx="{(k * 137) % W}" cy="{20 + (k * 53) % 200}" r="{1.6 + k % 2}" fill="#fff" class="tw" style="{delay(-k * 0.23)}"/>' for k in range(26)))
+    b.append(C(1380, 92, 40, '#fff3c4', sh=0) + C(1396, 80, 36, '#0f1838', sh=0) + C(1380, 92, 80, 'url(#halo)', sh=0, cls='glow'))
+    # háztetők és a múzeum homlokzata
+    roofs = 'M0 470 V330 L60 290 L120 330 V300 H210 V270 L270 230 L330 270 V320 H400 V290 L450 260 L500 290 V340 H1100 V290 L1150 256 L1200 290 V320 H1280 V262 L1340 224 L1400 262 V300 H1490 V276 L1545 244 L1600 276 V470Z'
+    b.append(P(roofs, '#141c33', sh=0) + ''.join(R(x, y, 14, 18, '#ffd76a', sh=0, cls='tw', style=delay(-x / 97)) for x, y in ((40, 360), (90, 350), (240, 300), (300, 320), (440, 330), (1140, 330), (1180, 350), (1320, 300), (1370, 330), (1520, 320), (1560, 340))))
+    b.append(P('M470 470 V250 L800 150 L1130 250 V470Z', '#3a2a4a', sh=0) + P('M500 250 L800 168 L1100 250Z', '#4a3658', sh=0)
+             + ''.join(R(x, 262, 26, 200, '#56406a', rx=4, sh=0) for x in range(520, 1090, 70)))
+    # a téren
+    b.append(R(0, 600, W, 232, '#cfd8e6', sh=0) + ''.join(R(0, y, W, 3, '#b8c3d6', sh=0) for y in (640, 690, 750, 810)))
+    b.append(''.join(R(x + (j % 2) * 60, y0, 3, 46, '#b8c3d6', sh=0) for j, y0 in enumerate((642, 692, 752)) for x in range(40, W, 120)))
+    # középen nagy karácsonyfa és betlehem
+    b.append(R(788, 560, 24, 60, '#5a3420', sh=4))
+    b.append(scallop_tri(800, 420, 600, 150, GREEN2, 7) + scallop_tri(800, 330, 500, 118, GREEN, 6) + scallop_tri(800, 248, 400, 86, GREEN3, 5))
+    for k, (x, y) in enumerate(((760, 330), (840, 360), (730, 440), (800, 420), (870, 450), (700, 540), (780, 520), (850, 540), (910, 560), (760, 580))):
+        b.append(C(x, y, 5, ['#fff3a0', '#ff8a7a', '#9af0c0'][k % 3], sh=0, cls='tw', style=delay(-k * 0.31)))
+    b.append(C(800, 244, 40, 'url(#halo)', sh=0, cls='glow') + G(P(star(800, 244, 24, 10), GOLD, sh=4), 'pulse'))
+    # fénykapu a plakáttal (50%, 13%)
+    b.append(P('M600 640 V230 Q800 20 1000 230 V640', 'none', sh=0).replace('fill="none"', f'fill="none" stroke="#3a2414" stroke-width="26"'))
+    b.append(bulbs(600, 800, 232, -70, 9) + bulbs(800, 1000, 232, -70, 9, 2))
+    europe = ('M690 170 C700 140 730 120 760 126 C780 100 820 96 850 108 C880 98 910 118 912 140 C930 160 916 182 890 186 '
+              'C860 200 830 196 800 190 C770 204 730 200 712 190 C694 194 684 186 690 170Z')
+    poster = (R(672, 84, 256, 122, '#8fc3d8', sh=0) + P(europe, '#f1e3b0', sh=4)
+              + ''.join(f'<circle cx="{x}" cy="{y}" r="8" fill="none" stroke="{RED}" stroke-width="3" class="ring" style="{delay(-k * 0.5)}"/>' + C(x, y, 6, RED, sh=2)
+                        for k, (x, y) in enumerate(((760, 140), (830, 118), (800, 176), (720, 172), (870, 160)))))
+    b.append(frame(656, 68, 288, 154, poster, '#8fc3d8'))
+    b.append(R(700, 34, 200, 34, RED2, rx=6, sh=4) + T(800, 58, 'ADVENTI VÁSÁR', 18, CREAM, ls=3))
+    # krónika-tábla (8,5%, 40%)
+    b.append(R(128, 400, 16, 240, '#5a3420', sh=5))
+    b.append(R(52, 290, 168, 140, '#8a5a34', rx=8, sh=7, op=.45) + R(62, 300, 148, 120, '#a87444', rx=5, sh=0) + T(136, 324, 'KRÓNIKA', 17, CREAM, ls=2))
+    b.append(''.join(T(136, 350 + i * 22, yr, 16, '#3a2414') for i, yr in enumerate(('1310 · 1434', '1570 · 1678', '1908 · 2011'))))
+    b.append(G(snowflake(64, 296, 14), 'spin'))
+    # néprajzi sátor (29%, 36%)
+    b.append(hut(360, 210, RED2, '#7a4a2a', top=250))
+    b.append(R(380, 330, 170, 120, CREAM, rx=4, sh=3) + T(465, 352, 'NÉPRAJZ', 15, RED2, ls=2))
+    b.append(f'<path d="M400 430 Q412 392 430 370" stroke="#5a3420" stroke-width="4" fill="none"/>' + ''.join(C(x, y, 6, '#f6c8d8', sh=0, cls='pulse', style=delay(-k * 0.4)) for k, (x, y) in enumerate(((418, 392), (428, 376), (408, 410)))))
+    b.append(R(458, 390, 34, 8, '#8a5a34', sh=2) + R(460, 398, 6, 34, '#8a5a34', sh=0) + R(484, 398, 6, 34, '#8a5a34', sh=0))
+    b.append(P(star(522, 392, 18, 8), GOLD, sh=3, cls='pulse') + R(519, 410, 6, 26, '#5a3420', sh=0))
+    # sütöde stand (71%, 36%)
+    b.append(hut(1030, 212, GREEN2, '#6a3e22', top=250))
+    for k, x in enumerate(range(1056, 1230, 34)):
+        b.append(G(f'<path d="M{x} 322 V338" stroke="{RED}" stroke-width="2"/>' + P(f'M{x} 366 C{x - 18} 354 {x - 16} 338 {x - 6} 338 C{x - 2} 338 {x} 342 {x} 344 C{x} 342 {x + 2} 338 {x + 6} 338 C{x + 16} 338 {x + 18} 354 {x} 366Z', '#a8642c', sh=2)
+                   + f'<path d="M{x - 8} 350 q8 7 16 0" stroke="#fff3e0" stroke-width="2.4" fill="none"/>', 'swing', style=delay(-k * 0.5)))
+    b.append(''.join(E(x, 512, 30, 13, '#e8c48a', sh=3) + E(x, 508, 26, 6, '#fff8ec', sh=0) for x in (1080, 1150)))
+    b.append(R(1196, 488, 30, 34, RED, rx=5, sh=3) + ''.join(G(f'<path d="M{1204 + i * 8} 484 q-7 -12 0 -24" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>', 'steam', style=delay(-i * 0.9)) for i in range(2)))
+    b.append(R(1070, 420, 140, 34, CREAM, rx=4, sh=3) + T(1140, 444, 'SÜTÖDE', 16, GREEN2, ls=2))
+    # testvérvárosok sátra (91,5%, 40%)
+    b.append(hut(1380, 196, '#2f5a8a', '#7a5a3a', top=280))
+    flags = [('#3a6aa0', P('M0 0 h40 v26 h-40Z', '#3a6aa0', sh=0) + R(10, 0, 7, 26, '#f2c94c', sh=0) + R(0, 10, 40, 7, '#f2c94c', sh=0)),
+             ('#f2c94c', R(0, 0, 40, 26, '#f2c94c', sh=0) + ''.join(R(0, 3 + i * 6, 40, 3, '#c8343a', sh=0) for i in range(4))),
+             ('', R(0, 0, 14, 26, '#2f8a4a', sh=0) + R(13, 0, 14, 26, '#f6f2e8', sh=0) + R(26, 0, 14, 26, '#c8343a', sh=0)),
+             ('', R(0, 0, 40, 9, '#1a1a1a', sh=0) + R(0, 9, 40, 9, '#c8343a', sh=0) + R(0, 18, 40, 8, '#f2c94c', sh=0))]
+    for k, (_, fl) in enumerate(flags):
+        x = 1394 + k * 44
+        b.append(f'<path d="M{x} 370 V420" stroke="#4a2a16" stroke-width="3"/>' + G(G(fl, transform=f'translate({x},370)'), 'flutter', style=delay(-k * 0.35)))
+    b.append(R(1394, 446, 168, 34, CREAM, rx=4, sh=3) + T(1478, 469, 'TESTVÉRVÁROSOK', 13, '#2f5a8a', ls=1))
+    # szereplők: Klára (20,5%), Anna (50%), Bence (79,5%)
+    b.append(toon('klara', 328, 770) + toon('anna', 800, 770) + toon('bence', 1272, 770))
+    # hóesés az egész képen
+    flakes = ''.join(f'<circle cx="{(j * 97) % W}" cy="{(j * 61) % 620}" r="{2 + j % 3}" fill="#fff" opacity=".85"/>' for j in range(46))
+    b.append(G(flakes, 'snowfall') + G(flakes, 'snowfall', style=delay(-3.5)))
+    return scene_svg('Papírkivágásos, rajzfilmes adventi vásár a múzeum előtti téren: éjszakai égbolt, fénykapu Európa-térképes plakáttal, krónikatábla, néprajzi sátor, sütöde mézeskalács-szívekkel, testvérvárosok sátra zászlókkal, nagy karácsonyfa, hóesés és három szereplő',
+                     'A MÚZEUM ELŐTTI TÉR · ADVENTI VÁSÁR', ''.join(b))
+
 # ---------------------------------------------------------------- portrék
-NAMES = {'eva': 'Dr. Kovács Éva', 'marton': 'Fekete Márton', 'lili': 'Szabó Lili', 'gyula': 'Horváth Gyula'}
-BG = {'eva': '#6a2534', 'marton': '#2f5a7a', 'lili': '#2f6a4c', 'gyula': '#7a5a2a'}
+NAMES = {'eva': 'Dr. Kovács Éva', 'marton': 'Fekete Márton', 'lili': 'Szabó Lili', 'gyula': 'Horváth Gyula',
+         'klara': 'Molnár Klára', 'anna': 'Kiss Anna', 'bence': 'Tóth Bence'}
+BG = {'eva': '#6a2534', 'marton': '#2f5a7a', 'lili': '#2f6a4c', 'gyula': '#7a5a2a', 'klara': '#1f3a62', 'anna': '#7a3a24', 'bence': '#3a5a2a'}
 
 def portrait(key):
     o = CAST[key]
@@ -466,6 +574,7 @@ def portrait(key):
     if o.get('apron'): body += P('M-42 60 L42 60 L48 130 L-48 130Z', o['apron'], sh=3)
     if o.get('tie'): body += P('M-6 32 L6 32 L9 80 L0 92 L-9 80Z', o['tie'], sh=0)
     if o.get('lanyard'): body += f'<path d="M-28 30 L0 90 L28 30" stroke="{RED}" stroke-width="5" fill="none"/>' + R(-16, 86, 32, 22, CREAM, rx=4, sh=2)
+    if o.get('scarf'): body += R(-34, 18, 68, 22, o['scarf'], rx=10, sh=3) + R(8, 30, 18, 50, o['scarf'], rx=6, sh=3)
     if o.get('pearls'): body += ''.join(f'<circle cx="{-26 + i * 8.6}" cy="{36 + (3 - abs(i - 3)) * 2.4}" r="3.6" fill="#fff8ec" stroke="#cbbfa8" stroke-width=".8"/>' for i in range(7))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="{NAMES[key]} portréja"><title>{NAMES[key]} portréja</title>'
            f'<defs>{DEFS}<clipPath id="pc"><rect width="240" height="240" rx="24"/></clipPath></defs><style id="anim">{ANIM_CSS}</style>'
@@ -480,7 +589,7 @@ def portrait(key):
 if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'scenes'), exist_ok=True)
     # Ha a jelenethez generált háttérkép tartozik (<név>-bg.webp), a réteget a make_photo_overlay.py készíti; ilyenkor itt kimarad.
-    for name, fn in (('kiallitas', kiallitas), ('katalogus', katalogus)):
+    for name, fn in (('kiallitas', kiallitas), ('katalogus', katalogus), ('vasar', vasar)):
         if os.path.exists(os.path.join(OUT, 'scenes', f'{name}-bg.webp')):
             continue
         save(os.path.join(OUT, 'scenes', f'{name}.svg'), fn())

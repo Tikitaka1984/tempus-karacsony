@@ -4,13 +4,21 @@ import type { Campaign } from '../../src/engine/types';
 describe('tartalomcsomag', () => {
   it('nincs hibás hivatkozás', () => expect(contentErrors).toEqual([]));
 
-  it('terjedelem: egy helyszín (kiállítóterem) + kurátori iroda, 6 feladvány és 1 záró ügy – egy tanórára méretezve', () => {
+  it('terjedelem: kiállítóterem + adventi vásár + kurátori iroda, 12 feladvány és 1 záró ügy – 60–80 percre méretezve', () => {
     expect(campaign.chapters.map(ch => ch.id)).toEqual(['karacsony']);
-    expect(campaign.scenes.map(s => s.id)).toEqual(['kiallitas', 'katalogus']);
-    expect(campaign.puzzles.map(p => p.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6']);
-    expect(campaign.puzzles.every(p => p.sceneId === 'kiallitas')).toBe(true);
-    expect(campaign.witnesses).toHaveLength(3);
-    expect(campaign.puzzles.map(p => p.type)).toEqual(['order', 'match', 'map', 'match', 'classify', 'choice']);
+    expect(campaign.scenes.map(s => s.id)).toEqual(['kiallitas', 'vasar', 'katalogus']);
+    expect(campaign.puzzles.map(p => p.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11', 'K12']);
+    expect(campaign.puzzles.slice(0, 6).every(p => p.sceneId === 'kiallitas')).toBe(true);
+    expect(campaign.puzzles.slice(6).every(p => p.sceneId === 'vasar')).toBe(true);
+    expect(campaign.witnesses).toHaveLength(6);
+    expect(campaign.puzzles.map(p => p.type)).toEqual(['order', 'match', 'map', 'match', 'classify', 'choice', 'map', 'order', 'match', 'match', 'classify', 'classify']);
+  });
+
+  it('a vásár forrásainak kulcsadatai szerepelnek', () => {
+    const all = JSON.stringify(campaign).toLowerCase();
+    ['Striezelmarkt', '1434', '1310', '1570', '1678', '1628', '1296', '1908', 'Gerhard Lang', '2011', 'Borbála', 'Luca', 'regölés', 'aprószentek', 'Butterbrief', '1474', '1491',
+      '1558', 'pozsonyi kifli', '2023', '1932', 'szaloncukor', 'Lucia', 'Tió', 'San Gregorio Armeno']
+      .forEach(x => expect(all, x).toContain(x.toLowerCase()));
   });
 
   it('a források kulcsadatai szerepelnek', () => {
